@@ -3,6 +3,8 @@
 
 /* ================= ICONS ================= */
 const P = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',
@@ -128,13 +130,27 @@ const S = {
   mode: localStorage.getItem('cm_mode') || 'student',
   ob: localStorage.getItem('cm_ob') === '1',
   owned: new Set(['trade', 'eng', 'figma']),
-  plan: null, cat: 'Все', crTab: 'courses', playing: false, attached: false, grade: 0, story: 0,
+  plan: null, ck: null, speed: 0, theme: localStorage.getItem('cm_theme') || 'auto', cat: 'Все', crTab: 'courses', playing: false, attached: false, grade: 0, story: 0,
 };
 const save = () => { localStorage.setItem('cm_mode', S.mode); localStorage.setItem('cm_ob', S.ob ? '1' : '0'); };
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const every = (fn, ms) => timers.push(setInterval(fn, ms));
 const clearTimers = () => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; };
+
+/* ================= THEME ================= */
+const mqDark = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => S.theme === 'dark' || (S.theme === 'auto' && mqDark.matches);
+const themeIcon = () => I(isDark() ? 'sun' : 'moon', 20);
+function applyTheme(anim) {
+  const root = document.documentElement;
+  if (anim) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 450); }
+  root.dataset.theme = isDark() ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = isDark() ? '#0B0D13' : '#ffffff';
+}
+function setTheme(t) { S.theme = t; try { localStorage.setItem('cm_theme', t); } catch (e) {} applyTheme(true); }
+mqDark.addEventListener && mqDark.addEventListener('change', () => applyTheme(true));
+applyTheme();
 
 /* ================= HELPERS ================= */
 const app = document.getElementById('app');
@@ -172,7 +188,7 @@ R.welcome = () => ({ raw: `<div class="scr fade"><div class="welcome">
   <div class="col" style="gap:10px">
     <div class="btn mint" data-act="role" data-role="student">📚 Я хочу учиться</div>
     <div class="btn" data-act="role" data-role="creator">🎤 Я преподаю</div>
-    <div style="text-align:center;margin-top:8px;font-size:14px;color:#A3A8C0" data-act="role" data-role="student">Уже есть аккаунт? <b style="color:#fff">Войти</b></div>
+    <div class="row" style="justify-content:center;gap:22px;margin-top:8px;font-size:14.5px;color:#A3A8C0"><span data-act="guest" style="padding:8px 0;white-space:nowrap">Смотреть без входа</span><span style="opacity:.4">|</span><span data-act="role" data-role="student" style="padding:8px 0;white-space:nowrap"><b style="color:#fff">Войти</b></span></div>
   </div>
 </div></div>` });
 
@@ -188,6 +204,15 @@ R.login = role => ({
   <div class="btn dark" data-act="login" data-role="${role}">${I('apple', 20)} Войти через Apple</div>
   <div class="btn light" style="margin-top:10px" data-act="login" data-role="${role}"><b style="color:#4285F4">G</b> Войти через Google</div>
   <div class="proto-note">Прототип: любые данные подходят, ничего не отправляется</div>`,
+});
+
+const INTS = [['📈', 'Трейдинг'], ['🇬🇧', 'Языки'], ['🎨', 'Дизайн'], ['💼', 'Бизнес'], ['💻', 'Программирование'], ['💪', 'Фитнес'], ['📸', 'Блогинг'], ['🧠', 'Психология'], ['🎵', 'Музыка'], ['🍳', 'Кулинария']];
+R.interests = () => ({
+  hdr: `<div class="hdr"><div class="f1"></div><button class="hbtn" style="width:auto;padding:0 8px;color:var(--mute);font-weight:600;font-size:15px" data-act="ifinish" data-skip>Пропустить</button></div>`,
+  body: `<div style="font-size:28px;font-weight:800;letter-spacing:-.6px;margin-top:4px">Что тебе интересно?</div>
+  <div class="mute" style="margin:6px 0 20px;font-size:15.5px">Выбери темы, и мы подберём курсы и создателей. Поменять можно в любой момент.</div>
+  <div class="ints">${INTS.map(([e, t]) => `<div class="int press" data-act="int"><span class="em">${e}</span><span class="f1">${t}</span><span class="ck">${I('check', 14, 3)}</span></div>`).join('')}</div>`,
+  footer: `<div class="foot"><div class="btn" id="intbtn" data-act="ifinish">Пропустить и начать</div></div>`,
 });
 
 /* ---------- Student: Home ---------- */
@@ -210,16 +235,12 @@ R.home = () => ({
   </div>
   <div class="card" style="margin-top:12px">
     <div class="row" style="justify-content:space-between"><b>Цель недели</b><span class="sm">4 из 5 дней</span></div>
-    <div class="row" style="gap:6px;margin-top:10px">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d, k) => `<div class="f1" style="text-align:center"><div style="height:32px;border-radius:10px;background:${k < 4 ? 'var(--mint)' : k === 4 ? '#C9F2E6' : '#E6E8EF'};color:#fff;display:flex;align-items:center;justify-content:center">${k < 4 ? I('check', 16, 3) : ''}</div><div class="xs" style="margin-top:4px">${d}</div></div>`).join('')}</div>
+    <div class="row" style="gap:6px;margin-top:10px">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d, k) => `<div class="f1" style="text-align:center"><div style="height:32px;border-radius:10px;background:${k < 4 ? 'var(--mint)' : k === 4 ? 'var(--mintl)' : 'var(--track)'};color:#fff;display:flex;align-items:center;justify-content:center">${k < 4 ? I('check', 16, 3) : ''}</div><div class="xs" style="margin-top:4px">${d}</div></div>`).join('')}</div>
   </div>
-  <div class="sect"><h3>Разделы</h3></div>
-  <div class="chips">${CATS.slice(1).map(c => `<div class="chip" data-act="cat" data-cat="${c}">${c}</div>`).join('')}</div>
-  <div class="sect"><h3>Популярное</h3><a data-go="search">Все</a></div>
-  <div class="hs">${['trade', 'eng', 'figma', 'biz', 'py'].map(id => courseCard(id)).join('')}</div>
-  <div class="sect"><h3>Лучшие создатели</h3><a data-go="search">Все</a></div>
-  <div class="hs">${Object.entries(CR).map(([id, c]) => `<div class="card press" data-go="creator/${id}" style="width:150px;flex:none;text-align:center;padding:16px 10px">${av(c, 58, 18).replace('class="av', 'style="margin:0 auto" class="av')}<div style="font-weight:700;margin-top:8px" class="ell">${c.short}</div><div class="xs ell">${c.topic}</div><div class="stars" style="margin-top:4px">★ ${c.rating} · <span class="xs">${c.subs}</span></div></div>`).join('')}</div>
-  <div class="sect"><h3>Новое для тебя</h3></div>
-  ${['ielts', 'py', 'biz'].map(id => courseCard(id, true)).join('<div style="height:12px"></div>')}
+  <div class="sect"><h3>Для тебя</h3><a data-tab="search">Все</a></div>
+  <div class="hs">${['ielts', 'trade', 'biz', 'py', 'figma'].map(id => courseCard(id)).join('')}</div>
+  <div class="sect"><h3>Лучшие создатели</h3><a data-tab="search">Все</a></div>
+  <div class="hs">${Object.entries(CR).map(([id, c]) => `<div class="card press" data-go="creator/${id}" style="width:150px;flex:none;text-align:center;padding:16px 10px">${av(c, 58, 18).replace('class="av', 'class="av mx')}<div style="font-weight:700;margin-top:8px" class="ell">${c.short}</div><div class="xs ell">${c.topic}</div><div class="stars" style="margin-top:4px">★ ${c.rating} · <span class="xs">${c.subs}</span></div></div>`).join('')}</div>
   <div class="proto-note">Прототип Course Marketplace · данные для примера</div>`,
 });
 
@@ -286,10 +307,10 @@ R.chat = id => {
 /* ---------- Profile ---------- */
 R.profile = () => ({
   tab: 'profile', pad: false,
-  hdr: `<div class="hdr over"><div class="f1"></div><button class="hbtn" data-act="shareprofile">${I('share', 20)}</button><button class="hbtn" data-go="settings">${I('gear', 20)}</button></div>`,
+  hdr: `<div class="hdr over"><div class="f1"></div><button class="hbtn" data-act="theme">${themeIcon()}</button><button class="hbtn" data-act="shareprofile">${I('share', 20)}</button><button class="hbtn" data-go="settings">${I('gear', 20)}</button></div>`,
   body: `<div style="height:calc(var(--sat) + 120px);background:linear-gradient(135deg,#5B5BF6,#14B892)"></div>
   <div style="padding:0 16px 24px">
-    <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:-44px"><div style="border:4px solid #fff;border-radius:50%">${av({ g: 'g1', ini: 'АМ' }, 88, 28)}</div><span class="pill o press" data-go="achievements">⭐ Уровень 7 · Знаток</span></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:-44px"><div style="border:4px solid var(--page);border-radius:50%">${av({ g: 'g1', ini: 'АМ' }, 88, 28)}</div><span class="pill o press" data-go="achievements">⭐ Уровень 7 · Знаток</span></div>
     <div style="font-size:23px;font-weight:800;margin-top:8px;letter-spacing:-.4px">Алия Мирзаева</div>
     <div class="sm">@aliya_m · Учусь трейдингу и английскому 📚</div>
     <div class="row" style="gap:16px;margin-top:10px;font-size:14px"><span><b>214</b> <span class="mute">подписчиков</span></span><span><b>96</b> <span class="mute">подписок</span></span></div>
@@ -378,7 +399,10 @@ R.subs = () => ({
 
 R.settings = () => ({
   hdr: hdrBack('Настройки'),
-  body: `<div class="sect" style="margin-top:6px"><h3 style="font-size:15px;color:var(--mute);font-weight:700">ЯЗЫК</h3></div>
+  body: `<div class="sect" style="margin-top:6px"><h3 style="font-size:15px;color:var(--mute);font-weight:700">ОФОРМЛЕНИЕ</h3></div>
+  <div class="seg">${[['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([t, l]) => `<div class="${S.theme === t ? 'on' : ''}" data-act="settheme" data-t="${t}">${l}</div>`).join('')}</div>
+  <div class="xs" style="margin-top:6px">«Авто» меняет тему вместе с iPhone</div>
+  <div class="sect"><h3 style="font-size:15px;color:var(--mute);font-weight:700">ЯЗЫК</h3></div>
   <div class="seg" data-act="seg"><div class="on">Русский</div><div data-toast="English version — coming soon">English</div></div>
   <div class="sect"><h3 style="font-size:15px;color:var(--mute);font-weight:700">УВЕДОМЛЕНИЯ</h3></div>
   <div class="menu">${[['Напоминания об уроках', 1], ['Прямые эфиры', 1], ['Домашние задания', 1], ['Мотивационные цитаты', 1], ['Новые истории', 0]].map(([t, on]) => `<div class="mi" data-act="tgl"><span class="f1">${t}</span><div class="tgl ${on ? 'on' : ''}"></div></div>`).join('')}</div>
@@ -401,10 +425,10 @@ R.creator = id => {
     hdr: `<div class="hdr over"><button class="hbtn" data-back>${I('back', 24, 2.4)}</button><div class="f1"></div><button class="hbtn" data-act="shareprofile">${I('share', 20)}</button></div>`,
     body: `<div class="${CO[cs[0]].g}" style="height:calc(var(--sat) + 140px);position:relative"><div style="position:absolute;right:20px;bottom:16px;font-size:54px;opacity:.9">${CO[cs[0]].em}</div></div>
     <div style="padding:0 16px 24px;position:relative;z-index:1">
-      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:-44px"><div style="border:4px solid #fff;border-radius:50%">${av(c, 88, 28)}</div>${c.verified ? `<span class="pill">${I('check', 14, 3)} Проверен</span>` : ''}</div>
+      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:-44px"><div style="border:4px solid var(--page);border-radius:50%">${av(c, 88, 28)}</div>${c.verified ? `<span class="pill">${I('check', 14, 3)} Проверен</span>` : ''}</div>
       <div style="font-size:23px;font-weight:800;margin-top:8px;letter-spacing:-.4px">${c.name}</div>
       <div class="sm">@${c.handle} · ${c.topic}</div>
-      <div style="margin-top:10px;font-size:15px;line-height:1.45;color:#3B4155">${c.bio}</div>
+      <div style="margin-top:10px;font-size:15px;line-height:1.45;color:var(--ink2)">${c.bio}</div>
       <div class="grid3" style="margin-top:14px">
         <div class="stat" style="text-align:center"><b>${c.rating}★</b><span class="xs">рейтинг</span></div>
         <div class="stat" style="text-align:center"><b>${c.subs}</b><span class="xs">подписчиков</span></div>
@@ -433,7 +457,8 @@ R.course = id => {
     <div style="padding:16px 16px 24px">
       <div class="row press" data-go="creator/${c.cr}">${av(cr, 44)}<div class="f1"><b>${cr.name}</b><div class="sm">${cr.topic}</div></div><span class="chev">${I('right', 18)}</span></div>
       <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><span class="pill o">★ ${c.r} · ${c.rn} отзывов</span><span class="pill g">${I('play', 12)} ${c.n} уроков</span><span class="pill g">${I('clock', 13)} ${c.h} ч</span><span class="pill g">🇷🇺 RU</span>${c.live ? '<span class="pill r">● Эфиры</span>' : ''}</div>
-      <div style="margin-top:14px;font-size:15.5px;line-height:1.5;color:#3B4155">${c.d}</div>
+      ${owned ? '' : `<div class="btn ghost sm" style="margin-top:14px" data-go="lesson/0">${I('play', 15)} Смотреть бесплатный урок</div>`}
+      <div style="margin-top:14px;font-size:15.5px;line-height:1.5;color:var(--ink2)">${c.d}</div>
       <div class="sect"><h3>Чему ты научишься</h3></div>
       ${c.learn.map(l => `<div class="row" style="padding:6px 0;align-items:flex-start"><div style="width:24px;height:24px;border-radius:50%;background:var(--mintl);color:var(--mint);display:flex;align-items:center;justify-content:center;flex:none">${I('check', 14, 3)}</div><span style="font-size:15px">${l}</span></div>`).join('')}
       <div class="sect"><h3>Что внутри</h3></div>
@@ -444,7 +469,7 @@ R.course = id => {
       <div class="card"><div class="row" style="gap:10px">${av({ g: 'g7', ini: 'ТБ' }, 36, 12)}<div class="f1"><b>Тимур Б.</b><div class="stars">★★★★★</div></div></div><div style="margin-top:8px;font-size:14.5px">Лучший курс, что я проходил. Домашки и эфиры — огонь 🔥</div></div>
       <div style="height:80px"></div>
     </div>`,
-    footer: `<div style="flex:none;padding:12px 16px calc(var(--sab) + 12px);border-top:1px solid var(--line);background:#fff;display:flex;gap:12px;align-items:center">${owned ? `<div class="btn mint" data-go="mycourse/${id}">${I('play', 18)} Продолжить обучение</div>` : `<div><div class="xs">от</div><div style="font-size:21px;font-weight:800">${money(c.p[0])}<span class="sm">/мес</span></div></div><div class="btn f1" data-go="checkout/${id}">Выбрать доступ</div>`}</div>`,
+    footer: `<div class="foot" style="display:flex;gap:12px;align-items:center">${owned ? `<div class="btn mint" data-go="mycourse/${id}">${I('play', 18)} Продолжить обучение</div>` : `<div><div class="xs">от</div><div style="font-size:21px;font-weight:800">${money(c.p[0])}<span class="sm">/мес</span></div></div><div class="btn f1" data-go="checkout/${id}">Выбрать доступ</div>`}</div>`,
   };
 };
 
@@ -452,27 +477,34 @@ R.course = id => {
 R.checkout = arg => {
   const isCr = arg.startsWith('cr-'); const crId = isCr ? arg.slice(3) : CO[arg]?.cr || 'damir'; const cr = CR[crId] || CR.damir;
   const cId = isCr ? Object.keys(CO).find(k => CO[k].cr === crId) : arg; const c = CO[cId] || CO.trade;
-  const plans = [
-    ['cr1', 'creator', '1 месяц', cr.price[0]], ['cr3', 'creator', '3 месяца', cr.price[1], '−12%'], ['cr5', 'creator', '5 месяцев', cr.price[2], '−19%'],
-    ['c1', 'course', '1 месяц', c.p[0]], ['c3', 'course', '3 месяца', c.p[1], '−14%'], ['c5', 'course', '5 месяцев', c.p[2], '−21%'], ['cf', 'course', 'Навсегда', c.p[3], '♾️'],
-  ];
-  if (!S.plan || !plans.some(p => p[0] === S.plan)) S.plan = isCr ? 'cr3' : 'c1';
-  const pl = p => `<div class="plan ${p[0] === S.plan ? 'on' : ''}" data-act="plan" data-p="${p[0]}" data-price="${p[3]}"><div class="row" style="gap:10px"><span class="radio"></span><span style="font-weight:600">${p[2]}</span>${p[4] ? `<span class="pill m" style="padding:2px 8px;font-size:11.5px">${p[4]}</span>` : ''}</div><b style="font-size:16px">${money(p[3])}</b></div>`;
-  const cur = plans.find(p => p[0] === S.plan);
+  if (!S.ck || S.ck.arg !== arg) S.ck = { arg, kind: isCr ? 'creator' : 'course', per: isCr ? 1 : 0 };
+  Object.assign(S.ck, { cr, c });
   return {
     hdr: hdrBack('Оформление доступа', '', 'line'),
-    body: `<div class="card ${c.g}" style="color:#fff;margin-top:8px;display:flex;gap:12px;align-items:center">${av(cr, 46)}<div class="f1"><b>${cr.name}</b><div style="font-size:13px;opacity:.8">${c.t}</div></div></div>
-    <div style="margin:20px 0 8px"><b style="font-size:16px">⭐ Подписка на создателя</b><div class="sm">Все курсы, эфиры, истории и чат с ${cr.short}</div></div>
-    ${plans.filter(p => p[1] === 'creator').map(pl).join('')}
-    <div style="margin:20px 0 8px"><b style="font-size:16px">📘 Только этот курс</b><div class="sm">${c.t} · дешевле</div></div>
-    ${plans.filter(p => p[1] === 'course').map(pl).join('')}
-    <div class="card" style="margin-top:14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px">🛡️</span><div class="sm" style="color:#3B4155">Отменить подписку можно в любой момент в профиле.</div></div>
-    <div class="row" style="justify-content:center;gap:10px;margin-top:16px;font-size:11px;font-weight:800;color:#9AA0B2;letter-spacing:.4px"><span>VISA</span>·<span>MASTERCARD</span>·<span>DISCOVER</span></div>`,
-    footer: `<div style="flex:none;padding:12px 16px calc(var(--sab) + 12px);border-top:1px solid var(--line);background:#fff"><div class="btn" data-act="pay" data-c="${cId}">${I('lock', 18)} <span id="paytxt">Оплатить ${money(cur[3])}</span></div></div>`,
+    body: `<div class="card ${c.g}" style="color:#fff;margin-top:8px;display:flex;gap:12px;align-items:center">${av(cr, 46)}<div class="f1"><b>${cr.name}</b><div style="font-size:13px;opacity:.85">${c.t}</div></div></div>
+    <div class="step"><span>1</span>Что открыть</div>
+    <div class="opt" data-act="ckkind" data-k="course"><span class="radio"></span><div class="f1"><b>Только этот курс</b><div class="sm">Уроки, домашки и чат курса</div></div><div class="price">от ${money(c.p[0])}</div></div>
+    <div class="opt" data-act="ckkind" data-k="creator"><span class="radio"></span><div class="f1"><b>Всё от ${cr.short}</b> <span class="pill m" style="padding:2px 8px;font-size:11px">выгоднее</span><div class="sm">Все курсы, эфиры, истории и личный чат</div></div><div class="price">от ${money(cr.price[0])}</div></div>
+    <div class="step"><span>2</span>На сколько</div>
+    <div class="seg" id="ckper">${['1 мес', '3 мес', '5 мес', 'Навсегда'].map((t, k) => `<div data-act="ckper" data-i="${k}">${t}</div>`).join('')}</div>
+    <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><span class="mute">Итого</span><b id="cktotal" style="font-size:24px;letter-spacing:-.5px"></b></div><div class="sm" id="cknote" style="margin-top:2px"></div></div>
+    <div class="row" style="gap:10px;margin-top:14px"><span style="font-size:20px">🛡️</span><div class="sm">Отменить подписку можно в любой момент в профиле.</div></div>
+    <div class="row" style="justify-content:center;gap:10px;margin-top:18px;font-size:11px;font-weight:800;color:var(--mute2);letter-spacing:.4px"><span>VISA</span>·<span>MASTERCARD</span>·<span>DISCOVER</span></div>`,
+    footer: `<div class="foot"><div class="btn" data-act="pay" data-c="${cId}">${I('lock', 18)} <span id="paytxt"></span></div></div>`,
+    after: ckUpdate,
   };
 };
+function ckUpdate() {
+  const k = S.ck; if (k.kind === 'creator' && k.per === 3) k.per = 2;
+  const pr = k.kind === 'creator' ? k.cr.price : k.c.p, m = [1, 3, 5][k.per], price = pr[k.per]; k.price = price;
+  document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.dataset.k === k.kind));
+  document.querySelectorAll('#ckper > div').forEach((d, i) => { d.classList.toggle('on', i === k.per); d.style.display = i === 3 && k.kind === 'creator' ? 'none' : ''; });
+  document.getElementById('cktotal').textContent = money(price);
+  document.getElementById('cknote').textContent = k.per === 3 ? 'Один платёж, и курс твой навсегда' : k.per === 0 ? 'Каждый месяц, отмена в любой момент' : `≈ ${money(Math.round(price / m))} в месяц · экономия ${Math.round((1 - price / (pr[0] * m)) * 100)}%`;
+  document.getElementById('paytxt').textContent = 'Оплатить ' + money(price);
+}
 R.success = id => ({
-  raw: `<div class="scr fade" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;background:linear-gradient(180deg,#fff,#EEFFF8)">
+  raw: `<div class="scr fade" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;background:linear-gradient(180deg,var(--page),var(--mintl))">
     <div style="width:110px;height:110px;border-radius:50%;background:var(--mint);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -12px rgba(20,184,146,.6)">${I('check', 56, 3)}</div>
     <div style="font-size:28px;font-weight:800;margin-top:26px;letter-spacing:-.5px">Доступ открыт! 🎉</div>
     <div class="mute" style="margin-top:8px;font-size:16px;line-height:1.45">«${(CO[id] || CO.trade).t}» теперь в разделе «Учёба». Удачи в обучении!</div>
@@ -512,6 +544,7 @@ R.lesson = k => {
     hdr: hdrBack(`Урок ${k + 1}`, `<button class="hbtn" data-toast="Урок сохранён офлайн">${I('upload', 20)}</button>`),
     body: `<div class="g6" style="aspect-ratio:16/9;position:relative;display:flex;align-items:center;justify-content:center" data-act="play">
       <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:70px;opacity:.15">📈</div>
+      <div class="spd" data-act="speed">${['1x', '1.25x', '1.5x', '2x'][S.speed]}</div>
       <div id="pbtn" style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center">${I('play', 28)}</div>
       <div style="position:absolute;bottom:10px;left:14px;right:14px"><div class="prog" style="background:rgba(255,255,255,.25);height:4px"><i id="vbar" style="width:38%;background:#fff;transition:width .5s linear"></i></div><div class="row" style="justify-content:space-between;color:#fff;font-size:12px;margin-top:5px"><span id="vtime">06:12</span><span>${L[2]}</span></div></div>
     </div>
@@ -521,7 +554,7 @@ R.lesson = k => {
       <div class="row press" data-go="creator/damir" style="margin-top:12px">${av(CR.damir, 36, 12)}<div class="f1"><b style="font-size:14.5px">Дамир Каримов</b><div class="xs">Трейдинг с нуля до профи</div></div></div>
       <div class="row" style="gap:8px;margin-top:14px"><div class="btn ghost sm f1" data-go="chat/damir">${I('chat', 17)} Вопрос учителю</div><div class="btn light sm f1" data-act="markdone">${I('check', 17, 2.6)} Пройдено</div></div>
       <div class="sect"><h3>О чём урок</h3></div>
-      <div style="font-size:15px;line-height:1.5;color:#3B4155">Разбираем, как находить сильные уровни на графике, почему цена от них отскакивает и как отличить настоящий пробой от ложного.</div>
+      <div style="font-size:15px;line-height:1.5;color:var(--ink2)">Разбираем, как находить сильные уровни на графике, почему цена от них отскакивает и как отличить настоящий пробой от ложного.</div>
       <div class="sect"><h3>Материалы</h3></div>
       <div class="card w" style="padding:4px 14px">
         <div class="lrow" data-toast="Открываем конспект (прототип)"><div class="ico">${I('file', 19)}</div><span class="f1">Конспект урока.pdf</span><span class="chev">${I('right', 18)}</span></div>
@@ -544,7 +577,7 @@ R.hw = id => {
   if (h.st === 'done') return {
     hdr: hdrBack('Домашнее задание'),
     body: `<div class="sm" style="margin-top:6px">${CO[h.c].t}</div><div style="font-size:22px;font-weight:800;margin-top:2px">${h.t}</div>
-    <div class="card" style="margin-top:16px;background:var(--mintl)"><div class="row"><div style="font-size:34px">⭐</div><div class="f1"><div class="xs" style="color:#0C6E58;font-weight:700">ОЦЕНКА</div><div style="font-size:24px;font-weight:800;color:#0C6E58">${h.grade}</div></div><span class="pill o">+20 очков</span></div></div>
+    <div class="card" style="margin-top:16px;background:var(--mintl)"><div class="row"><div style="font-size:34px">⭐</div><div class="f1"><div class="xs" style="color:var(--mint-ink);font-weight:700">ОЦЕНКА</div><div style="font-size:24px;font-weight:800;color:var(--mint-ink)">${h.grade}</div></div><span class="pill o">+20 очков</span></div></div>
     <div class="sect"><h3>Комментарий учителя</h3></div>
     <div class="row" style="align-items:flex-start">${av(CR.damir, 38, 13)}<div class="bubble in" style="max-width:none;flex:1">${h.fb}</div></div>
     <div class="sect"><h3>Твоя работа</h3></div>
@@ -647,7 +680,7 @@ R.ccourses = () => ({
   <div class="card w" style="margin-bottom:12px;border-style:dashed;display:flex;gap:12px;align-items:center" data-go="editor"><div class="thumb" style="background:var(--bg)">📝</div><div class="f1"><b>Психология трейдинга</b><div class="sm">Черновик · 4 урока</div></div><span class="pill g">Черновик</span></div>
   <div class="btn" data-go="editor">${I('plus', 20)} Создать курс</div>
   <div class="sect"><h3>Подписка на вас</h3></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><b>Всё включено</b><span class="pill m">148 подписчиков</span></div><div class="row" style="gap:8px;margin-top:10px">${CR.damir.price.map((p, i) => `<div class="stat f1" style="text-align:center;background:#fff"><span class="xs">${[1, 3, 5][i]} мес</span><b style="font-size:16px">$${p}</b></div>`).join('')}</div><div class="btn light sm" style="margin-top:10px" data-toast="Редактор цен (прототип)">Изменить цены</div></div>`,
+  <div class="card"><div class="row" style="justify-content:space-between"><b>Всё включено</b><span class="pill m">148 подписчиков</span></div><div class="row" style="gap:8px;margin-top:10px">${CR.damir.price.map((p, i) => `<div class="stat f1" style="text-align:center;background:var(--card)"><span class="xs">${[1, 3, 5][i]} мес</span><b style="font-size:16px">$${p}</b></div>`).join('')}</div><div class="btn light sm" style="margin-top:10px" data-toast="Редактор цен (прототип)">Изменить цены</div></div>`,
 });
 
 R.students = () => ({
@@ -662,9 +695,9 @@ R.students = () => ({
 });
 
 R.cprofile = () => ({
-  tab: 'cprofile', hdr: hdrBig('Профиль'),
+  tab: 'cprofile', hdr: hdrBig('Профиль', `<button class="hbtn bg" data-act="theme">${themeIcon()}</button>`),
   body: `<div class="card press" data-go="creator/damir" style="display:flex;gap:14px;align-items:center">${av(CR.damir, 62, 20)}<div class="f1"><b style="font-size:18px">Дамир Каримов</b><div class="sm">@damir.trades</div><div class="xs" style="color:var(--p);font-weight:600;margin-top:3px">Посмотреть мою страницу →</div></div></div>
-  <div class="card" style="margin-top:12px;background:var(--pl);display:flex;gap:12px;align-items:center"><div class="f1"><b style="color:var(--p2)">Ваша ссылка для Instagram</b><div class="sm" style="color:#3B3F7A">coursemarketplace.app/damir</div></div><div class="btn sm" style="width:auto;padding:0 14px" data-toast="Ссылка скопирована ✓">Копировать</div></div>
+  <div class="card" style="margin-top:12px;background:var(--pl);display:flex;gap:12px;align-items:center"><div class="f1"><b style="color:var(--p2)">Ваша ссылка для Instagram</b><div class="sm" style="color:var(--pl-ink)">coursemarketplace.app/damir</div></div><div class="btn sm" style="width:auto;padding:0 14px" data-toast="Ссылка скопирована ✓">Копировать</div></div>
   <div class="menu" style="margin-top:16px">
     <div class="mi" data-toast="Выплаты: следующая 15 декабря · $8 420"><div class="ico m">${I('wallet', 18)}</div><span class="f1">Выплаты</span><span class="sm">$8 420</span></div>
     <div class="mi" data-tab="ccourses"><div class="ico">${I('dollar', 18)}</div><span class="f1">Цены и подписки</span><span class="chev">${I('right', 18)}</span></div>
@@ -690,7 +723,7 @@ R.editor = () => ({
   <div class="sect"><h3>Цены</h3></div>
   <div class="grid2">${[['1 месяц', 15], ['3 месяца', 39], ['5 месяцев', 59], ['Навсегда', 99]].map(([l, v]) => `<div class="field" style="margin:0"><label>${l}</label><input value="$${v}" inputmode="numeric"></div>`).join('')}</div>
   <div class="menu" style="margin-top:12px"><div class="mi" data-act="tgl"><span class="f1">Входит в подписку на меня</span><div class="tgl on"></div></div><div class="mi" data-act="tgl"><span class="f1">Первый урок бесплатно</span><div class="tgl on"></div></div><div class="mi" data-act="tgl"><span class="f1">Сертификат после курса</span><div class="tgl on"></div></div></div>
-  <div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;background:var(--warnl)" data-go="ai"><span style="font-size:22px">✨</span><div class="f1 sm" style="color:#7A4A00"><b style="color:#7A4A00">ИИ напишет описание и сделает лендинг</b><br>Нажми, чтобы попробовать</div></div>
+  <div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;background:var(--warnl)" data-go="ai"><span style="font-size:22px">✨</span><div class="f1 sm" style="color:var(--warn-ink)"><b style="color:var(--warn-ink)">ИИ напишет описание и сделает лендинг</b><br>Нажми, чтобы попробовать</div></div>
   <div class="btn" style="margin-top:18px" data-act="publish">Опубликовать курс</div>`,
 });
 
@@ -746,13 +779,21 @@ R.review = () => ({
 /* ================= ACTIONS ================= */
 const act = {
   role(el) { go('login/' + el.dataset.role); },
-  login(el) { S.ob = true; S.mode = el.dataset.role === 'creator' ? 'creator' : 'student'; save(); navStack = []; go(rootTab(), true); toast(S.mode === 'creator' ? 'Добро пожаловать в кабинет создателя!' : 'С возвращением, Алия! 👋'); },
+  guest() { S.ob = true; S.mode = 'student'; save(); navStack = []; go('home', true); toast('Гостевой режим: смотри всё без регистрации'); },
+  int(el) { el.classList.toggle('on'); const n = document.querySelectorAll('.int.on').length; document.getElementById('intbtn').textContent = n ? `Продолжить · ${n}` : 'Пропустить и начать'; },
+  ifinish(el) { const n = document.querySelectorAll('.int.on').length; navStack = []; go('home', true); toast(n && !el.hasAttribute('data-skip') ? 'Подобрали курсы под твои интересы ✨' : 'С возвращением, Алия! 👋'); },
+  ckkind(el) { S.ck.kind = el.dataset.k; ckUpdate(); },
+  ckper(el) { S.ck.per = +el.dataset.i; ckUpdate(); },
+  speed(el) { S.speed = (S.speed + 1) % 4; el.textContent = ['1x', '1.25x', '1.5x', '2x'][S.speed]; },
+  theme(el) { setTheme(isDark() ? 'light' : 'dark'); el.innerHTML = themeIcon(); toast(isDark() ? 'Тёмная тема 🌙' : 'Светлая тема ☀️'); },
+  settheme(el) { setTheme(el.dataset.t); el.parentElement.querySelectorAll(':scope > div').forEach(x => x.classList.toggle('on', x === el)); },
+  login(el) { S.ob = true; S.mode = el.dataset.role === 'creator' ? 'creator' : 'student'; save(); navStack = []; if (S.mode === 'student') { go('interests', true); return; } go(rootTab(), true); toast(S.mode === 'creator' ? 'Добро пожаловать в кабинет создателя!' : 'С возвращением, Алия! 👋'); },
   logout() { S.ob = false; save(); navStack = []; go('welcome', true); },
   mode(el) { S.mode = el.dataset.m; save(); navStack = []; go(rootTab(), true); toast(S.mode === 'creator' ? 'Режим создателя' : 'Режим ученика'); },
   cat(el) { S.cat = el.dataset.cat; if (parse().name === 'search') render(); else tabGo('search'); },
   plan(el) { S.plan = el.dataset.p; document.querySelectorAll('.plan').forEach(p => p.classList.toggle('on', p === el)); document.getElementById('paytxt').textContent = 'Оплатить $' + el.dataset.price; },
   pay(el) {
-    const price = document.querySelector('.plan.on')?.dataset.price;
+    const price = S.ck?.price;
     sheet(`<div style="text-align:center"><div class="row" style="justify-content:center;gap:8px">${logo(28)}<b style="font-size:20px">Оплата</b></div><div class="sm" style="margin-top:4px">Course Marketplace · тестовый режим</div><div style="font-size:34px;font-weight:800;margin:14px 0 4px">$${price}</div><div class="card" style="text-align:left;display:flex;gap:12px;align-items:center;margin:14px 0"><div class="ico">${I('card', 20)}</div><div class="f1"><b>Visa •••• 4242</b><div class="xs">Тестовая карта</div></div></div><div class="btn dark" id="payok">Подтвердить оплату</div><div class="proto-note">Прототип: деньги не списываются</div></div>`);
     document.getElementById('payok').onclick = () => { const b = document.getElementById('payok'); b.innerHTML = 'Обработка…'; setTimeout(() => { closeSheet(); S.owned.add(el.dataset.c); go('success/' + el.dataset.c, true); }, 900); };
   },
@@ -808,6 +849,7 @@ function render() {
   const anim = goingBack ? 'enter-back' : (v.tab ? 'fade' : 'enter');
   app.innerHTML = v.raw ? v.raw : `${v.hdr || ''}<div class="scr ${v.pad === false ? '' : 'pad'} ${anim}">${v.body}</div>${v.footer || ''}${v.tab ? tabbar(v.tab) : ''}`;
   const scr = app.querySelector('.scr'); if (scr) scr.scrollTop = 0;
+  if (v.tab || name === 'welcome' || name === 'interests') stagger();
   goingBack = false;
   v.after && v.after();
 }
@@ -821,14 +863,36 @@ window.addEventListener('hashchange', () => {
 document.addEventListener('click', e => {
   const t = e.target;
   const b = t.closest('[data-back]'); if (b) { back(); return; }
-  const tab = t.closest('[data-tab]'); if (tab) { tabGo(tab.dataset.tab); return; }
+  const tab = t.closest('[data-tab]'); if (tab) { if (tab.classList.contains('on')) { app.querySelector('.scr')?.scrollTo({ top: 0, behavior: 'smooth' }); return; } tabGo(tab.dataset.tab); return; }
   const a = t.closest('[data-act]'); if (a && act[a.dataset.act]) { act[a.dataset.act](a, e); const ts = t.closest('[data-toast]'); if (ts && a.contains(ts) && ts !== a) toast(ts.dataset.toast); return; }
   const ts = t.closest('[data-toast]'); if (ts) { toast(ts.dataset.toast); return; }
   const g = t.closest('[data-go]'); if (g) { go(g.dataset.go, g.hasAttribute('data-replace')); }
 });
 
+/* entry animation: items rise one after another */
+let introDelay = 0;
+function stagger() {
+  const box = app.querySelector('.welcome') || app.querySelector('.scr.pad') || app.querySelector('.scr > div:last-child') || app.querySelector('.scr');
+  if (!box) return;
+  [...box.children].slice(0, 10).forEach((c, i) => { c.classList.add('rise'); c.style.animationDelay = (introDelay + i * 45) + 'ms'; });
+}
+
+/* swipe from the left edge = back (installed app only: Safari has its own) */
+(() => {
+  if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return;
+  let sx = 0, sy = 0, dx = 0, on = false, lock = false;
+  app.addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX - app.getBoundingClientRect().left > 24 || !app.querySelector('[data-back]') || document.querySelector('.sheet')) return; on = true; lock = false; sx = t.clientX; sy = t.clientY; dx = 0; }, { passive: true });
+  app.addEventListener('touchmove', e => { if (!on) return; const t = e.touches[0]; dx = Math.max(0, t.clientX - sx); if (!lock && Math.abs(t.clientY - sy) > dx) { on = false; return; } lock = true; app.style.transition = 'none'; app.style.transform = `translateX(${dx}px)`; }, { passive: true });
+  app.addEventListener('touchend', () => { if (!on) return; on = false; app.style.transition = 'transform .2s ease-out'; if (dx > 90) { app.style.transform = 'translateX(100%)'; setTimeout(() => { app.style.transition = 'none'; app.style.transform = ''; back(); }, 190); } else app.style.transform = ''; });
+})();
+
 /* start */
 if (!location.hash) location.replace('#/' + (S.ob ? rootTab() : 'welcome'));
 navStack = [location.hash];
+const splash = document.getElementById('splash');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (splash) introDelay = calm ? 0 : 950;
 render();
+introDelay = 0;
+if (splash) setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 450); }, calm ? 150 : 1000);
 window.toast = toast; window.closeSheet = closeSheet;
