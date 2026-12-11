@@ -154,7 +154,10 @@ applyTheme();
 
 /* ================= HELPERS ================= */
 const app = document.getElementById('app');
-const av = (c, s = 44, fs) => `<div class="av ${c.g}" style="width:${s}px;height:${s}px;font-size:${fs || Math.round(s / 3)}px">${c.ini}</div>`;
+// Profile photos: free portraits from Unsplash (unsplash.com/license), see img/people/CREDITS.md
+const PH = { 'ДК': 'damir', 'MR': 'max', 'ТА': 'timur', 'ТБ': 'timurb', 'RK': 'rustam', 'ИП': 'igor', 'АЛ': 'anna', 'СВ': 'sveta', 'ЕК': 'lena', 'АМ': 'aliya', 'ОС': 'olga', 'MA': 'madina', 'SL': 'sara' };
+const face = ini => PH[ini] ? `<img src="img/people/${PH[ini]}.jpg" alt="">` : ini;
+const av = (c, s = 44, fs) => `<div class="av ${c.g}" style="width:${s}px;height:${s}px;font-size:${fs || Math.round(s / 3)}px">${face(c.ini)}</div>`;
 const money = n => '$' + n;
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
 function sheet(html) { closeSheet(); const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.onclick = closeSheet; const sh = document.createElement('div'); sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; document.body.append(bg, sh); }
@@ -290,14 +293,14 @@ R.learn = () => ({
 R.chats = () => ({
   tab: 'chats', hdr: hdrBig('Чаты', `<button class="hbtn bg" data-toast="Новый чат — в следующей версии">${I('edit')}</button>`),
   body: `<div class="search" style="margin-bottom:6px">${I('search', 18)}<input placeholder="Поиск по чатам"></div>
-  ${CHATS.map(c => { const who = c.group ? { g: c.g, ini: c.ini } : CR[c.who]; return `<div class="lrow" data-go="chat/${c.id}"><div class="av ${who.g}" style="width:54px;height:54px;font-size:${c.group ? 24 : 17}px">${who.ini}</div><div class="f1"><div class="row" style="justify-content:space-between"><b class="ell">${c.group ? c.title : CR[c.who].name}</b><span class="xs">${c.time}</span></div><div class="row" style="justify-content:space-between;margin-top:2px"><span class="sm ell">${c.last}</span>${c.un ? `<span class="pill" style="background:var(--p);color:#fff;padding:2px 8px;font-size:11.5px">${c.un}</span>` : ''}</div></div></div>`; }).join('')}`,
+  ${CHATS.map(c => { const who = c.group ? { g: c.g, ini: c.ini } : CR[c.who]; return `<div class="lrow" data-go="chat/${c.id}"><div class="av ${who.g}" style="width:54px;height:54px;font-size:${c.group ? 24 : 17}px">${face(who.ini)}</div><div class="f1"><div class="row" style="justify-content:space-between"><b class="ell">${c.group ? c.title : CR[c.who].name}</b><span class="xs">${c.time}</span></div><div class="row" style="justify-content:space-between;margin-top:2px"><span class="sm ell">${c.last}</span>${c.un ? `<span class="pill" style="background:var(--p);color:#fff;padding:2px 8px;font-size:11.5px">${c.un}</span>` : ''}</div></div></div>`; }).join('')}`,
 });
 
 R.chat = id => {
   const c = CHATS.find(x => x.id === id) || CHATS[0];
   const who = c.group ? { name: c.title, g: c.g, ini: c.ini } : CR[c.who];
   return {
-    hdr: `<div class="hdr line"><button class="hbtn" data-back>${I('back', 24, 2.4)}</button><div class="row f1" style="gap:10px" ${c.group ? '' : `data-go="creator/${c.who}"`}>${`<div class="av ${who.g}" style="width:38px;height:38px;font-size:${c.group ? 18 : 13}px">${who.ini}</div>`}<div class="f1"><b class="ell" style="display:block">${who.name}</b><div class="xs" style="color:var(--mint);font-weight:600">${c.group ? '248 участников' : 'в сети'}</div></div></div><button class="hbtn" data-toast="Звонки — в следующей версии">${I('more')}</button></div>`,
+    hdr: `<div class="hdr line"><button class="hbtn" data-back>${I('back', 24, 2.4)}</button><div class="row f1" style="gap:10px" ${c.group ? '' : `data-go="creator/${c.who}"`}>${`<div class="av ${who.g}" style="width:38px;height:38px;font-size:${c.group ? 18 : 13}px">${face(who.ini)}</div>`}<div class="f1"><b class="ell" style="display:block">${who.name}</b><div class="xs" style="color:var(--mint);font-weight:600">${c.group ? '248 участников' : 'в сети'}</div></div></div><button class="hbtn" data-toast="Звонки — в следующей версии">${I('more')}</button></div>`,
     body: `<div style="text-align:center;margin:10px 0 14px" class="xs">Сегодня</div><div id="msgs">${(MSG[id] || []).map(([d, t, tm]) => `<div class="bubble ${d}">${t}<span class="tm">${tm}</span></div>`).join('')}</div>`,
     footer: `<div class="composer"><button class="hbtn" data-toast="Прикрепить фото или файл">${I('plus', 24)}</button><input id="msg" placeholder="Сообщение…" autocomplete="off"><div class="send" data-act="send">${I('send', 18)}</div></div>`,
     after: () => { const s = document.querySelector('.scr'); s.scrollTop = 1e5; document.getElementById('msg').onkeydown = e => { if (e.key === 'Enter') act.send(); }; },
