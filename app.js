@@ -76,6 +76,7 @@ const CO = {
   biz: { t: 'Бизнес с нуля', cr: 'timur', g: 'g1', em: '🚀', cat: 'Бизнес', n: 20, h: 15, r: 4.8, rn: '890', p: [29, 75, 115, 199], d: 'От идеи до первых клиентов и прибыли.', learn: ['Проверка идеи', 'Первые клиенты', 'Финансы', 'Команда'] },
   py: { t: 'Python для начинающих', cr: 'lena', g: 'g8', em: '🐍', cat: 'Программирование', n: 40, h: 30, r: 4.9, rn: '1 012', p: [19, 49, 75, 129], d: 'Программирование с нуля до первого проекта.', learn: ['Основы Python', 'Работа с данными', 'Свой первый бот', 'Подготовка к работе'] },
 };
+Object.keys(CO).forEach(k => CO[k].k = k);
 const CATS = ['Все', 'Трейдинг', 'Языки', 'Дизайн', 'Бизнес', 'Программирование', 'Фитнес'];
 const MODULES = [
   { t: 'Модуль 1 · Основы', l: [['Что такое рынок', '12:40', 1], ['Как устроена биржа', '15:10', 1], ['Виды ордеров', '09:55', 1], ['Первый график', '18:05', 1]] },
@@ -83,6 +84,7 @@ const MODULES = [
   { t: 'Модуль 3 · Риск', l: [['Размер позиции', '13:10', 0], ['Стоп-лосс', '10:30', 0], ['Психология', '17:00', 0]] },
   { t: 'Модуль 4 · Своя система', l: [['Торговый план', '20:00', 0], ['Журнал сделок', '12:00', 0], ['Итоговый эфир', '45:00', 0]] },
 ];
+const NEXT = { trade: 'урок 6 · 10 мин', eng: 'урок 33 · 15 мин', figma: 'урок 4 · 12 мин' };
 const MY = [['trade', 42], ['eng', 68], ['figma', 12]];
 const DONE = [['eng0', 'Английский: основы', 'anna', 'g2', '🇬🇧'], ['risk', 'Риск-менеджмент', 'damir', 'g4', '🛡️'], ['ux', 'Основы дизайна', 'max', 'g5', '🎨'], ['fit', 'Фитнес дома за 20 минут', 'sveta', 'g3', '💪']];
 const HW = {
@@ -104,7 +106,7 @@ const CHATS = [
 ];
 const MSG = {
   damir: [['in', 'Привет! Как успехи с курсом?', '14:10'], ['out', 'Здравствуйте! Не поняла, как отличить ложный пробой уровня?', '14:20'], ['in', 'Смотри на закрытие свечи и объём. Если цена вернулась за уровень — пробой ложный.', '14:28'], ['in', 'Да, ретест + объём, стоп под уровнем', '14:32']],
-  grp: [['in', '<b>Дамир К.</b><br>Всем привет! Эфир сегодня в 19:00 🔴', '12:00'], ['in', '<b>aliya_m</b><br>Ура, буду!', '12:10'], ['in', '<b>Тимур</b><br>кто идёт на эфир сегодня?', '13:05']],
+  grp: [['in', '<b>Дамир К.</b><br>Всем привет! Эфир сегодня в 19:00 🔴', '12:00'], ['out', 'Ура, буду!', '12:10'], ['in', '<b>Тимур</b><br>кто идёт на эфир сегодня?', '13:05']],
   anna: [['out', 'Отправила домашку по Past Simple', 'вчера'], ['in', 'Great job! Проверила домашку 👏', 'вчера']],
   max: [['out', 'Как правильно делать сетку для мобилки?', 'пн'], ['in', 'Посмотри урок 3, там про сетки', 'пн']],
 };
@@ -154,11 +156,12 @@ applyTheme();
 
 /* ================= HELPERS ================= */
 const app = document.getElementById('app');
-// Profile photos: free portraits from Unsplash (unsplash.com/license), see img/people/CREDITS.md
+// Profile photos: free portraits from Unsplash (unsplash.com/license), see img/CREDITS.md
 const PH = { 'ДК': 'damir', 'MR': 'max', 'ТА': 'timur', 'ТБ': 'timurb', 'RK': 'rustam', 'ИП': 'igor', 'АЛ': 'anna', 'СВ': 'sveta', 'ЕК': 'lena', 'АМ': 'aliya', 'ОС': 'olga', 'MA': 'madina', 'SL': 'sara' };
 const face = ini => PH[ini] ? `<img src="img/people/${PH[ini]}.jpg" alt="">` : ini;
 const av = (c, s = 44, fs) => `<div class="av ${c.g}" style="width:${s}px;height:${s}px;font-size:${fs || Math.round(s / 3)}px">${face(c.ini)}</div>`;
 const money = n => '$' + n;
+const today = () => { const t = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); };
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
 function sheet(html) { closeSheet(); const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.onclick = closeSheet; const sh = document.createElement('div'); sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; document.body.append(bg, sh); }
 function closeSheet() { document.querySelectorAll('.sheet,.sheet-bg').forEach(e => e.remove()); }
@@ -166,8 +169,8 @@ function closeSheet() { document.querySelectorAll('.sheet,.sheet-bg').forEach(e 
 const hdrBig = (title, right = '') => `<div class="hdr"><div class="big">${title}</div>${right}</div>`;
 const hdrBack = (title = '', right = '', cls = '') => `<div class="hdr ${cls}"><button class="hbtn ${cls.includes('over') ? '' : ''}" data-back>${I('back', 24, 2.4)}</button><div class="t">${title}</div>${right || '<div style="width:36px"></div>'}</div>`;
 
-const courseCard = (id, full) => { const c = CO[id], cr = CR[c.cr]; return `<div class="ccard press ${full ? 'full' : ''}" data-go="course/${id}"><div class="cover ${c.g}">${c.tag ? `<span class="tg ${c.live ? 'live' : ''}">${c.live ? '● ' : ''}${c.tag}</span>` : ''}<span class="em">${c.em}</span>${c.t}</div><div class="cinfo"><div class="f1"><div style="font-weight:700;font-size:14px" class="ell">${cr.short}</div><div class="stars">★ ${c.r} <span class="xs" style="font-weight:500">(${c.rn})</span></div></div><div class="price">от ${money(c.p[0])}</div></div></div>`; };
-const courseRow = id => { const c = CO[id], cr = CR[c.cr]; return `<div class="lrow" data-go="course/${id}"><div class="thumb ${c.g}">${c.em}</div><div class="f1"><div style="font-weight:700" class="ell">${c.t}</div><div class="sm">${cr.short} · ★ ${c.r} · ${c.n} уроков</div></div><div class="price">от ${money(c.p[0])}</div></div>`; };
+const courseCard = (id, full) => { const c = CO[id], cr = CR[c.cr]; return `<div class="ccard press ${full ? 'full' : ''}" data-go="course/${id}"><div class="cover ${c.g} ph ph-${c.k}">${c.tag ? `<span class="tg ${c.live ? 'live' : ''}">${c.live ? '● ' : ''}${c.tag}</span>` : ''}<span class="em">${c.em}</span>${c.t}</div><div class="cinfo"><div class="f1"><div style="font-weight:700;font-size:14px" class="ell">${cr.short}</div><div class="stars">★ ${c.r} <span class="xs" style="font-weight:500">(${c.rn})</span></div></div><div class="price">от ${money(c.p[0])}</div></div></div>`; };
+const courseRow = id => { const c = CO[id], cr = CR[c.cr]; return `<div class="lrow" data-go="course/${id}"><div class="thumb ${c.g} ph ph-${c.k}">${c.em}</div><div class="f1"><div style="font-weight:700" class="ell">${c.t}</div><div class="sm">${cr.short} · ★ ${c.r} · ${c.n} уроков</div></div><div class="price">от ${money(c.p[0])}</div></div>`; };
 
 /* ================= TAB BARS ================= */
 const TABS = {
@@ -221,10 +224,10 @@ R.interests = () => ({
 /* ---------- Student: Home ---------- */
 R.home = () => ({
   tab: 'home',
-  hdr: `<div class="hdr"><div class="row f1" style="gap:9px">${logo(30)}<div><div class="xs">Пятница, 11 декабря</div><div style="font-size:19px;font-weight:800;letter-spacing:-.3px">Привет, Алия 👋</div></div></div><div class="pill o press" data-go="achievements" style="font-size:13px">🔥 12</div><button class="hbtn bg" data-go="notifs">${I('bell')}<span class="dot"></span></button></div>`,
+  hdr: `<div class="hdr"><div class="row f1" style="gap:9px">${logo(30)}<div><div class="xs">${today()}</div><div style="font-size:19px;font-weight:800;letter-spacing:-.3px">Привет, Алия 👋</div></div></div><div class="pill o press" data-go="achievements" style="font-size:13px">🔥 12</div><button class="hbtn bg" data-go="notifs">${I('bell')}<span class="dot"></span></button></div>`,
   body: `
   <div class="hs" style="margin-top:6px">${STORIES.map((s, k) => { const c = CR[s.cr]; return `<div class="story" data-go="story/${k}"><div class="ring ${k > 2 ? 'seen' : ''}">${av(c, 59, 18).replace('class="av', 'class="av')}</div>${c.short.split(' ')[0]}</div>`; }).join('')}</div>
-  <div class="card press" data-go="lesson/5" style="margin-top:16px;background:linear-gradient(135deg,#0F1222,#1E3A5F);color:#fff;padding:16px">
+  <div class="card press ph ph-trade" data-go="lesson/5" style="margin-top:16px;background:linear-gradient(135deg,#0F1222,#1E3A5F);color:#fff;padding:16px">
     <div style="font-size:11.5px;color:#9FF3DA;font-weight:800;letter-spacing:.6px">ПРОДОЛЖИТЬ</div>
     <div style="font-weight:800;font-size:18px;margin-top:3px">Трейдинг с нуля · Урок 6</div>
     <div style="font-size:13.5px;opacity:.75">Уровни поддержки · осталось 10 мин</div>
@@ -236,6 +239,7 @@ R.home = () => ({
     <div class="lrow" data-go="hw/h1"><div class="ico o">${I('file', 20)}</div><div class="f1"><b>Домашка: 3 уровня на графике</b><div class="sm">Трейдинг · до пятницы</div></div><span class="chev">${I('right', 18)}</span></div>
     <div class="lrow" data-go="mycourse/eng"><div class="ico m">${I('play', 16)}</div><div class="f1"><b>Английский · Урок 33</b><div class="sm">15 минут</div></div><span class="chev">${I('right', 18)}</span></div>
   </div>
+  ${S.askedNotif ? '' : `<div class="card row" id="nprompt" style="margin-top:12px;background:var(--pl);gap:12px"><div class="ico" style="background:var(--card)">${I('bell', 20)}</div><div class="f1"><b style="color:var(--pl-ink)">Эфир в 19:00</b><div class="sm">Напомнить за 15 мин?</div></div><div class="btn sm" style="width:auto;padding:0 14px" data-act="notifon">Включить</div><button class="hbtn" style="width:28px;color:var(--mute)" data-act="notifoff">${I('close', 18)}</button></div>`}
   <div class="card" style="margin-top:12px">
     <div class="row" style="justify-content:space-between"><b>Цель недели</b><span class="sm">4 из 5 дней</span></div>
     <div class="row" style="gap:6px;margin-top:10px">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d, k) => `<div class="f1" style="text-align:center"><div style="height:32px;border-radius:10px;background:${k < 4 ? 'var(--mint)' : k === 4 ? 'var(--mintl)' : 'var(--track)'};color:#fff;display:flex;align-items:center;justify-content:center">${k < 4 ? I('check', 16, 3) : ''}</div><div class="xs" style="margin-top:4px">${d}</div></div>`).join('')}</div>
@@ -258,10 +262,11 @@ R.search = () => {
     <div id="res">
     <div class="sect"><h3>Создатели</h3></div>
     <div class="hs">${crs.map(id => { const c = CR[id]; return `<div class="col press" data-go="creator/${id}" data-q="${c.name} ${c.topic}" style="align-items:center;width:76px;flex:none;gap:5px">${av(c, 62, 19)}<div class="xs ell" style="width:76px;text-align:center;color:var(--ink);font-weight:600">${c.short}</div></div>`; }).join('')}</div>
-    <div class="sect"><h3>Курсы</h3><span class="sm">${list.length}</span></div>
+    <div class="sect"><h3>Курсы</h3><span class="sm" id="ccount">${list.length}</span></div>
     ${list.map(id => courseRow(id).replace('class="lrow"', `class="lrow" data-q="${CO[id].t} ${CR[CO[id].cr].name} ${CO[id].cat}"`)).join('')}
-    </div>`,
-    after: () => { const q = document.getElementById('q'); q.oninput = () => { const v = q.value.toLowerCase(); document.querySelectorAll('[data-q]').forEach(e => e.style.display = e.dataset.q.toLowerCase().includes(v) ? '' : 'none'); }; },
+    </div>
+    <div class="empty" id="nores" style="display:none"><div class="big-emoji">🔍</div><b style="display:block;margin-top:10px;color:var(--ink)">Ничего не нашлось</b><div class="sm" style="margin-top:4px">Попробуй другое слово или выбери раздел выше</div></div>`,
+    after: () => { const q = document.getElementById('q'); q.oninput = () => { const v = q.value.trim().toLowerCase(); let n = 0, m = 0; document.querySelectorAll('[data-q]').forEach(e => { const ok = e.dataset.q.toLowerCase().includes(v); e.style.display = ok ? '' : 'none'; if (ok) e.classList.contains('lrow') ? n++ : m++; }); document.getElementById('ccount').textContent = n; document.getElementById('res').style.display = n + m ? '' : 'none'; document.getElementById('nores').style.display = n + m ? 'none' : ''; }; },
   };
 };
 
@@ -275,7 +280,7 @@ R.learn = () => ({
     <div class="stat" style="text-align:center"><b>🔥 12</b><span class="xs">дней подряд</span></div>
   </div>
   <div class="sect"><h3>Мои курсы</h3></div>
-  ${MY.map(([id, pr]) => { const c = CO[id]; return `<div class="card w press" data-go="mycourse/${id}" style="margin-bottom:10px;display:flex;gap:12px;align-items:center"><div class="thumb ${c.g}" style="width:62px;height:62px;border-radius:14px;font-size:26px">${c.em}</div><div class="f1"><b class="ell" style="display:block">${c.t}</b><div class="sm">${CR[c.cr].short}</div><div class="row" style="gap:8px;margin-top:7px"><div class="prog f1"><i style="width:${pr}%"></i></div><b style="font-size:13px;color:var(--mint)">${pr}%</b></div></div></div>`; }).join('')}
+  ${MY.map(([id, pr]) => { const c = CO[id]; return `<div class="card w press" data-go="mycourse/${id}" style="margin-bottom:10px;display:flex;gap:12px;align-items:center"><div class="thumb ${c.g} ph ph-${c.k}" style="width:62px;height:62px;border-radius:14px;font-size:26px">${c.em}</div><div class="f1"><b class="ell" style="display:block">${c.t}</b><div class="sm ell">Далее: ${NEXT[id]}</div><div class="row" style="gap:8px;margin-top:7px"><div class="prog f1"><i style="width:${pr}%"></i></div><b style="font-size:13px;color:var(--mint)">${pr}%</b></div></div></div>`; }).join('')}
   <div class="sect"><h3>Домашние задания</h3><a data-go="homework">Все</a></div>
   <div class="card w" style="padding:4px 14px">
     ${['h1', 'h2', 'h4'].map(id => { const h = HW[id]; return `<div class="lrow" data-go="hw/${id}"><div class="ico ${h.st === 'review' ? '' : 'o'}">${I(h.st === 'review' ? 'clock' : 'file', 20)}</div><div class="f1"><b class="ell" style="display:block">${h.t}</b><div class="sm">${CO[h.c].t}</div></div><span class="pill ${h.st === 'review' ? '' : 'o'}">${h.due}</span></div>`; }).join('')}
@@ -286,7 +291,7 @@ R.learn = () => ({
     <div class="lrow" data-act="remind"><div class="ico m">${I('mic', 20)}</div><div class="f1"><b>Speaking club</b><div class="sm">Анна Л. · суббота 12:00</div></div><span class="pill g">${I('bell', 13)} Напомнить</span></div>
   </div>
   <div class="sect"><h3>Сертификаты</h3><a data-go="profile">Все</a></div>
-  <div class="hs">${DONE.map(([id, t, cr, g, em]) => `<div class="card press" data-go="cert/${id}" style="width:190px;flex:none"><div class="thumb ${g}" style="width:44px;height:44px;border-radius:50%;font-size:20px">${em}</div><b style="display:block;margin-top:10px;font-size:14px" class="ell">${t}</b><div class="xs">${CR[cr].short} · 🎓 сертификат</div></div>`).join('')}</div>`,
+  <div class="hs">${DONE.map(([id, t, cr, g, em]) => `<div class="card press" data-go="cert/${id}" style="width:190px;flex:none"><div class="thumb ${g} ph ph-${id}" style="width:44px;height:44px;border-radius:50%;font-size:20px">${em}</div><b style="display:block;margin-top:10px;font-size:14px" class="ell">${t}</b><div class="xs">${CR[cr].short} · 🎓 сертификат</div></div>`).join('')}</div>`,
 });
 
 /* ---------- Chats ---------- */
@@ -325,7 +330,7 @@ R.profile = () => ({
     <div class="sect"><h3>Значки</h3><a data-go="achievements">8 из 30</a></div>
     <div class="hs">${BADGES.filter(b => !b[3]).map(b => `<div class="bdg" style="width:70px;flex:none" data-act="badge" data-b="${BADGES.indexOf(b)}"><div class="b" style="background:${b[2]}">${b[0]}</div>${b[1]}</div>`).join('')}</div>
     <div class="sect"><h3>Пройденные курсы</h3><span class="xs" style="display:flex;gap:4px;align-items:center">${I('eye', 14)} видно всем</span></div>
-    ${DONE.map(([id, t, cr, g, em]) => `<div class="lrow" data-go="cert/${id}"><div class="thumb ${g}">${em}</div><div class="f1"><b class="ell" style="display:block">${t}</b><div class="sm">${CR[cr].short} · сертификат</div></div><div style="width:28px;height:28px;border-radius:50%;background:var(--mint);color:#fff;display:flex;align-items:center;justify-content:center">${I('check', 15, 3)}</div></div>`).join('')}
+    ${DONE.map(([id, t, cr, g, em]) => `<div class="lrow" data-go="cert/${id}"><div class="thumb ${g} ph ph-${id}">${em}</div><div class="f1"><b class="ell" style="display:block">${t}</b><div class="sm">${CR[cr].short} · сертификат</div></div><div style="width:28px;height:28px;border-radius:50%;background:var(--mint);color:#fff;display:flex;align-items:center;justify-content:center">${I('check', 15, 3)}</div></div>`).join('')}
     <div class="sect"><h3>Учусь сейчас</h3></div>
     ${MY.map(([id, pr]) => `<div class="row press" data-go="mycourse/${id}" style="padding:8px 0"><span class="f1 ell" style="font-weight:600">${CO[id].t}</span><div class="prog" style="width:90px"><i style="width:${pr}%"></i></div><b style="font-size:13px;width:36px;text-align:right">${pr}%</b></div>`).join('')}
     <div style="height:18px"></div>
@@ -426,7 +431,7 @@ R.creator = id => {
   return {
     pad: false,
     hdr: `<div class="hdr over"><button class="hbtn" data-back>${I('back', 24, 2.4)}</button><div class="f1"></div><button class="hbtn" data-act="shareprofile">${I('share', 20)}</button></div>`,
-    body: `<div class="${CO[cs[0]].g}" style="height:calc(var(--sat) + 140px);position:relative"><div style="position:absolute;right:20px;bottom:16px;font-size:54px;opacity:.9">${CO[cs[0]].em}</div></div>
+    body: `<div class="${CO[cs[0]].g} ph ph-${cs[0]}" style="height:calc(var(--sat) + 140px);position:relative"></div>
     <div style="padding:0 16px 24px;position:relative;z-index:1">
       <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:-44px"><div style="border:4px solid var(--page);border-radius:50%">${av(c, 88, 28)}</div>${c.verified ? `<span class="pill">${I('check', 14, 3)} Проверен</span>` : ''}</div>
       <div style="font-size:23px;font-weight:800;margin-top:8px;letter-spacing:-.4px">${c.name}</div>
@@ -445,7 +450,7 @@ R.creator = id => {
   };
 };
 function crTabBody(id, cs) {
-  if (S.crTab === 'reviews') return [['Тимур Б.', 'g7', 'ТБ', 'Эфиры — лучшее! Всё объясняет вживую, на реальных сделках.'], ['Ольга С.', 'g2', 'ОС', 'Наконец-то понятный курс. Домашки проверяют быстро.'], ['Rustam K.', 'g5', 'RK', 'За 2 месяца перестала терять депозит. Спасибо!']].map(([n, g, i, t]) => `<div class="card" style="margin-top:10px"><div class="row" style="gap:10px">${av({ g, ini: i }, 36, 12)}<div class="f1"><b>${n}</b><div class="stars">★★★★★</div></div><span class="xs">неделю назад</span></div><div style="margin-top:8px;font-size:14.5px;line-height:1.45">${t}</div></div>`).join('');
+  if (S.crTab === 'reviews') return [['Тимур Б.', 'g7', 'ТБ', 'Эфиры — лучшее! Всё объясняет вживую, на реальных сделках.'], ['Ольга С.', 'g2', 'ОС', 'Наконец-то понятный курс. Домашки проверяют быстро.'], ['Rustam K.', 'g5', 'RK', 'За 2 месяца перестал терять депозит. Спасибо!']].map(([n, g, i, t]) => `<div class="card" style="margin-top:10px"><div class="row" style="gap:10px">${av({ g, ini: i }, 36, 12)}<div class="f1"><b>${n}</b><div class="stars">★★★★★</div></div><span class="xs">неделю назад</span></div><div style="margin-top:8px;font-size:14.5px;line-height:1.45">${t}</div></div>`).join('');
   if (S.crTab === 'lives') return `<div class="lrow" data-go="live"><div class="ico r">${I('live', 20)}</div><div class="f1"><b>Торгую вживую</b><div class="sm">Сегодня · 19:00</div></div><span class="pill r">LIVE скоро</span></div><div class="lrow" data-act="remind"><div class="ico">${I('calendar', 20)}</div><div class="f1"><b>Разбор недели</b><div class="sm">Воскресенье · 18:00</div></div><span class="pill g">Напомнить</span></div><div class="lrow" data-toast="Запись эфира (прототип)"><div class="ico g">${I('play', 16)}</div><div class="f1"><b>Запись: как я торгую новости</b><div class="sm">1 ч 12 мин · 3 дня назад</div></div></div>`;
   return cs.map(k => courseRow(k)).join('');
 }
@@ -456,7 +461,7 @@ R.course = id => {
   return {
     pad: false,
     hdr: `<div class="hdr over"><button class="hbtn" data-back>${I('back', 24, 2.4)}</button><div class="f1"></div><button class="hbtn" data-act="fav">${I('heart', 20)}</button><button class="hbtn" data-toast="Ссылка на курс скопирована">${I('share', 20)}</button></div>`,
-    body: `<div class="cover ${c.g}" style="height:calc(var(--sat) + 230px);font-size:27px;padding:20px 18px;align-items:flex-end"><span class="em" style="font-size:64px;top:auto;bottom:70px;right:20px">${c.em}</span>${c.t}</div>
+    body: `<div class="cover ${c.g} ph ph-${c.k}" style="height:calc(var(--sat) + 230px);font-size:27px;padding:20px 18px;align-items:flex-end"><span class="em" style="font-size:64px;top:auto;bottom:70px;right:20px">${c.em}</span>${c.t}</div>
     <div style="padding:16px 16px 24px">
       <div class="row press" data-go="creator/${c.cr}">${av(cr, 44)}<div class="f1"><b>${cr.name}</b><div class="sm">${cr.topic}</div></div><span class="chev">${I('right', 18)}</span></div>
       <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><span class="pill o">★ ${c.r} · ${c.rn} отзывов</span><span class="pill g">${I('play', 12)} ${c.n} уроков</span><span class="pill g">${I('clock', 13)} ${c.h} ч</span><span class="pill g">🇷🇺 RU</span>${c.live ? '<span class="pill r">● Эфиры</span>' : ''}</div>
@@ -484,7 +489,7 @@ R.checkout = arg => {
   Object.assign(S.ck, { cr, c });
   return {
     hdr: hdrBack('Оформление доступа', '', 'line'),
-    body: `<div class="card ${c.g}" style="color:#fff;margin-top:8px;display:flex;gap:12px;align-items:center">${av(cr, 46)}<div class="f1"><b>${cr.name}</b><div style="font-size:13px;opacity:.85">${c.t}</div></div></div>
+    body: `<div class="card ${c.g} ph ph-${c.k}" style="color:#fff;margin-top:8px;display:flex;gap:12px;align-items:center">${av(cr, 46)}<div class="f1"><b>${cr.name}</b><div style="font-size:13px;opacity:.85">${c.t}</div></div></div>
     <div class="step"><span>1</span>Что открыть</div>
     <div class="opt" data-act="ckkind" data-k="course"><span class="radio"></span><div class="f1"><b>Только этот курс</b><div class="sm">Уроки, домашки и чат курса</div></div><div class="price">от ${money(c.p[0])}</div></div>
     <div class="opt" data-act="ckkind" data-k="creator"><span class="radio"></span><div class="f1"><b>Всё от ${cr.short}</b> <span class="pill m" style="padding:2px 8px;font-size:11px">выгоднее</span><div class="sm">Все курсы, эфиры, истории и личный чат</div></div><div class="price">от ${money(cr.price[0])}</div></div>
@@ -545,8 +550,8 @@ R.lesson = k => {
   return {
     pad: false,
     hdr: hdrBack(`Урок ${k + 1}`, `<button class="hbtn" data-toast="Урок сохранён офлайн">${I('upload', 20)}</button>`),
-    body: `<div class="g6" style="aspect-ratio:16/9;position:relative;display:flex;align-items:center;justify-content:center" data-act="play">
-      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:70px;opacity:.15">📈</div>
+    body: `<div class="g6 ph vid ph-trade" style="aspect-ratio:16/9;position:relative;display:flex;align-items:center;justify-content:center" data-act="play">
+      
       <div class="spd" data-act="speed">${['1x', '1.25x', '1.5x', '2x'][S.speed]}</div>
       <div id="pbtn" style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center">${I('play', 28)}</div>
       <div style="position:absolute;bottom:10px;left:14px;right:14px"><div class="prog" style="background:rgba(255,255,255,.25);height:4px"><i id="vbar" style="width:38%;background:#fff;transition:width .5s linear"></i></div><div class="row" style="justify-content:space-between;color:#fff;font-size:12px;margin-top:5px"><span id="vtime">06:12</span><span>${L[2]}</span></div></div>
@@ -572,8 +577,8 @@ R.lesson = k => {
 /* ---------- Homework ---------- */
 R.homework = () => ({
   hdr: hdrBack('Домашние задания'),
-  body: `<div class="seg" style="margin:6px 0 14px" data-act="seg"><div class="on">Активные</div><div data-toast="Фильтр (прототип)">Проверенные</div></div>
-  ${Object.entries(HW).map(([id, h]) => `<div class="card ${h.st === 'done' ? '' : 'w'} press" data-go="hw/${id}" style="margin-bottom:10px;${h.st === 'done' ? 'background:var(--mintl)' : ''}"><div class="row" style="justify-content:space-between;align-items:flex-start"><b style="font-size:15.5px">${h.t}</b>${h.st === 'done' ? `<span class="pill m">${h.grade}</span>` : `<span class="pill ${h.st === 'review' ? '' : 'o'}">${h.due}</span>`}</div><div class="sm" style="margin-top:4px">${CO[h.c].t}</div></div>`).join('')}`,
+  body: `<div class="seg" style="margin:6px 0 14px"><div class="on" data-act="hwtab" data-v="0">Активные · 3</div><div data-act="hwtab" data-v="1">Проверенные · 1</div></div>
+  ${[0, 1].map(v => `<div class="hwlist" ${v ? 'style="display:none"' : ''}>${Object.entries(HW).filter(([, h]) => (h.st === 'done') === !!v).map(([id, h]) => `<div class="card ${h.st === 'done' ? '' : 'w'} press" data-go="hw/${id}" style="margin-bottom:10px;${h.st === 'done' ? 'background:var(--mintl)' : ''}"><div class="row" style="justify-content:space-between;align-items:flex-start"><b style="font-size:15.5px">${h.t}</b>${h.st === 'done' ? `<span class="pill m">${h.grade}</span>` : `<span class="pill ${h.st === 'review' ? '' : 'o'}">${h.due}</span>`}</div><div class="sm" style="margin-top:4px">${CO[h.c].t}</div></div>`).join('')}</div>`).join('')}`,
 });
 R.hw = id => {
   const h = HW[id] || HW.h1; S.attached = false;
@@ -636,11 +641,10 @@ const live = {};
 R.story = k => {
   k = +k || 0; const s = STORIES[k] || STORIES[0]; const c = CR[s.cr];
   return {
-    raw: `<div class="fade" style="flex:1;position:relative;background:${s.g};color:#fff;display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 14px calc(var(--sab) + 18px)">
+    raw: `<div class="fade" style="flex:1;position:relative;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.1) 28%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.8)),url(img/stories/${k}.jpg) center/cover,${s.g};color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4);display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 14px calc(var(--sab) + 18px)">
       <div class="row" style="gap:4px">${STORIES.map((_, j) => `<div class="f1" style="height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden"><i id="sb${j}" style="display:block;height:100%;background:#fff;width:${j < k ? 100 : 0}%"></i></div>`).join('')}</div>
       <div class="row" style="margin-top:12px">${av(c, 38, 13)}<div class="f1"><b style="font-size:14.5px">${c.name}</b><div style="font-size:12px;opacity:.75">для учеников · 2 ч</div></div><button class="hbtn" style="color:#fff" data-back>${I('close', 24, 2.4)}</button></div>
-      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 10px">
-        <div style="font-size:84px">${s.em}</div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:0 10px 26px">
         <div style="font-size:30px;font-weight:800;margin-top:20px;line-height:1.15;letter-spacing:-.5px">${s.t}</div>
         <div style="font-size:17px;margin-top:14px;opacity:.9;line-height:1.45">${s.s}</div>
       </div>
@@ -679,7 +683,7 @@ R.dash = () => ({
 
 R.ccourses = () => ({
   tab: 'ccourses', hdr: hdrBig('Мои курсы', `<button class="hbtn bg" data-go="editor">${I('plus')}</button>`),
-  body: `${['trade', 'risk'].map((id, k) => { const c = CO[id]; return `<div class="card w press" data-go="course/${id}" style="margin-bottom:12px;padding:0;overflow:hidden"><div class="cover ${c.g}" style="height:96px"><span class="tg" style="background:#10B981">● Опубликован</span><span class="em">${c.em}</span>${c.t}</div><div class="grid3" style="padding:12px"><div><b>${k ? 86 : 226}</b><div class="xs">учеников</div></div><div><b>${k ? '$1 240' : '$7 180'}</b><div class="xs">в декабре</div></div><div><b>★ ${c.r}</b><div class="xs">${c.rn} отз.</div></div></div></div>`; }).join('')}
+  body: `${['trade', 'risk'].map((id, k) => { const c = CO[id]; return `<div class="card w press" data-go="course/${id}" style="margin-bottom:12px;padding:0;overflow:hidden"><div class="cover ${c.g} ph ph-${c.k}" style="height:96px"><span class="tg" style="background:#10B981">● Опубликован</span><span class="em">${c.em}</span>${c.t}</div><div class="grid3" style="padding:12px"><div><b>${k ? 86 : 226}</b><div class="xs">учеников</div></div><div><b>${k ? '$1 240' : '$7 180'}</b><div class="xs">в декабре</div></div><div><b>★ ${c.r}</b><div class="xs">${c.rn} отз.</div></div></div></div>`; }).join('')}
   <div class="card w" style="margin-bottom:12px;border-style:dashed;display:flex;gap:12px;align-items:center" data-go="editor"><div class="thumb" style="background:var(--bg)">📝</div><div class="f1"><b>Психология трейдинга</b><div class="sm">Черновик · 4 урока</div></div><span class="pill g">Черновик</span></div>
   <div class="btn" data-go="editor">${I('plus', 20)} Создать курс</div>
   <div class="sect"><h3>Подписка на вас</h3></div>
@@ -785,6 +789,9 @@ const act = {
   guest() { S.ob = true; S.mode = 'student'; save(); navStack = []; go('home', true); toast('Гостевой режим: смотри всё без регистрации'); },
   int(el) { el.classList.toggle('on'); const n = document.querySelectorAll('.int.on').length; document.getElementById('intbtn').textContent = n ? `Продолжить · ${n}` : 'Пропустить и начать'; },
   ifinish(el) { const n = document.querySelectorAll('.int.on').length; navStack = []; go('home', true); toast(n && !el.hasAttribute('data-skip') ? 'Подобрали курсы под твои интересы ✨' : 'С возвращением, Алия! 👋'); },
+  notifon() { S.askedNotif = true; document.getElementById('nprompt').remove(); toast('Напоминания включены 🔔'); },
+  notifoff() { S.askedNotif = true; document.getElementById('nprompt').remove(); },
+  hwtab(el) { el.parentElement.querySelectorAll(':scope > div').forEach(x => x.classList.toggle('on', x === el)); document.querySelectorAll('.hwlist').forEach((l, i) => l.style.display = i === +el.dataset.v ? '' : 'none'); },
   ckkind(el) { S.ck.kind = el.dataset.k; ckUpdate(); },
   ckper(el) { S.ck.per = +el.dataset.i; ckUpdate(); },
   speed(el) { S.speed = (S.speed + 1) % 4; el.textContent = ['1x', '1.25x', '1.5x', '2x'][S.speed]; },
@@ -878,6 +885,7 @@ function stagger() {
   const box = app.querySelector('.welcome') || app.querySelector('.scr.pad') || app.querySelector('.scr > div:last-child') || app.querySelector('.scr');
   if (!box) return;
   [...box.children].slice(0, 10).forEach((c, i) => { c.classList.add('rise'); c.style.animationDelay = (introDelay + i * 45) + 'ms'; });
+  const items = [...box.children].slice(0, 10); setTimeout(() => items.forEach(c => { c.classList.remove('rise'); c.style.animationDelay = ''; }), introDelay + 1100);
 }
 
 /* swipe from the left edge = back (installed app only: Safari has its own) */

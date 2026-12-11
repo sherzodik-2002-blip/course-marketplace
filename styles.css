@@ -248,3 +248,14 @@ b, strong { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; } }
 .av { overflow: hidden; }
 .av img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+
+/* real photos on courses (Unsplash, see img/CREDITS.md) */
+.ph { background-image: linear-gradient(180deg, rgba(10,12,24,.08) 30%, rgba(10,12,24,.8)), var(--ph) !important; background-size: cover !important; background-position: center !important; }
+.ph .em { display: none; }
+.thumb.ph { font-size: 0 !important; background-image: var(--ph) !important; }
+.card.ph { background-image: linear-gradient(90deg, rgba(10,12,24,.82), rgba(10,12,24,.4)), var(--ph) !important; }
+.vid.ph { background-image: linear-gradient(rgba(10,12,24,.55), rgba(10,12,24,.55)), var(--ph) !important; }
+.ph-trade { --ph: url(img/courses/trade.jpg); } .ph-risk { --ph: url(img/courses/risk.jpg); }
+.ph-eng, .ph-eng0 { --ph: url(img/courses/eng.jpg); } .ph-ielts { --ph: url(img/courses/ielts.jpg); }
+.ph-figma, .ph-ux { --ph: url(img/courses/figma.jpg); } .ph-fit { --ph: url(img/courses/fit.jpg); }
+.ph-biz { --ph: url(img/courses/biz.jpg); } .ph-py { --ph: url(img/courses/py.jpg); }
