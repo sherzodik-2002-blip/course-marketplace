@@ -19,6 +19,7 @@
 | olga.jpg | https://unsplash.com/photos/smiling-woman-wearing-white-and-black-pinstriped-collared-top-QXevDflbl8A |
 | madina.jpg | https://unsplash.com/photos/woman-in-black-v-neck-shirt-Ef3AOkt6hHg |
 | sara.jpg | https://unsplash.com/photos/woman-in-black-long-sleeve-shirt-M7fbJyBuAag |
+| alichon.jpg | https://unsplash.com/photos/mechanic-working-on-car-engine-UZUzvJEvKnI |
 
 ## Обложки курсов (img/courses)
 
@@ -32,6 +33,7 @@
 | fit.jpg | https://unsplash.com/photos/a-woman-is-doing-push-ups-on-the-floor-7C_Ri-7kyXc |
 | biz.jpg | https://unsplash.com/photos/group-of-people-using-laptop-computer-QckxruozjRg |
 | py.jpg | https://unsplash.com/photos/a-computer-screen-with-a-bunch-of-code-on-it-ieic5Tq8YMk |
+| auto.jpg | https://unsplash.com/photos/mechanic-inspecting-car-engine-bEGTsOCnHro |
 
 ## Фоны историй (img/stories)
 

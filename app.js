@@ -65,6 +65,8 @@ const CR = {
   sveta: { name: 'Светлана Волкова', short: 'Света В.', handle: 'sveta.fit', ini: 'СВ', g: 'g4', topic: 'Фитнес-тренер', rating: 4.7, subs: '5.2K', reviews: '318', bio: 'Тренировки дома 20 минут в день. Питание без диет.', price: [19, 49, 79], verified: false },
   timur: { name: 'Тимур Азизов', short: 'Тимур А.', handle: 'timur.biz', ini: 'ТА', g: 'g7', topic: 'Предприниматель', rating: 4.8, subs: '15.7K', reviews: '890', bio: 'Основал 3 компании. Учу запускать бизнес с нуля и находить первых клиентов.', price: [59, 159, 239], verified: true },
   lena: { name: 'Елена Ким', short: 'Лена К.', handle: 'lena.codes', ini: 'ЕК', g: 'g8', topic: 'Python-разработчик', rating: 4.9, subs: '9.8K', reviews: '1 012', bio: 'Senior-разработчик. Учу программировать с нуля до первой работы.', price: [35, 89, 135], verified: true },
+  // Настоящий создатель: рейтинг, отзывы и подписчиков не выдумываем
+  alichon: { name: 'Аличон М.', short: 'Аличон М.', handle: 'alichon.auto', ini: 'АЧ', g: 'g6', topic: 'Автомеханик', rating: 'новый', subs: '0', reviews: '0', bio: 'Ремонт автомобилей простым языком. Учу находить поломку, делать несложный ремонт своими руками и не переплачивать в сервисе.', price: [25, 65, 99], verified: false, fresh: true },
 };
 const CO = {
   trade: { t: 'Трейдинг с нуля до профи', cr: 'damir', g: 'g6', em: '📈', cat: 'Трейдинг', n: 24, h: 18, r: 4.9, rn: '1 284', p: [19, 49, 75, 149], tag: 'LIVE сегодня', live: true, d: 'Полный курс по трейдингу: от первых шагов до своей торговой системы. Еженедельные эфиры с реальной торговлей.', learn: ['Читать графики и свечные паттерны', 'Находить уровни поддержки и сопротивления', 'Управлять риском и не терять депозит', 'Составить свою торговую систему'] },
@@ -75,9 +77,19 @@ const CO = {
   fit: { t: 'Фитнес дома за 20 минут', cr: 'sveta', g: 'g3', em: '💪', cat: 'Фитнес', n: 30, h: 10, r: 4.7, rn: '318', p: [9, 24, 35, 59], d: 'Тренировки без зала и питание без диет.', learn: ['Тренировки дома', 'Питание', 'Режим'] },
   biz: { t: 'Бизнес с нуля', cr: 'timur', g: 'g1', em: '🚀', cat: 'Бизнес', n: 20, h: 15, r: 4.8, rn: '890', p: [29, 75, 115, 199], d: 'От идеи до первых клиентов и прибыли.', learn: ['Проверка идеи', 'Первые клиенты', 'Финансы', 'Команда'] },
   py: { t: 'Python для начинающих', cr: 'lena', g: 'g8', em: '🐍', cat: 'Программирование', n: 40, h: 30, r: 4.9, rn: '1 012', p: [19, 49, 75, 129], d: 'Программирование с нуля до первого проекта.', learn: ['Основы Python', 'Работа с данными', 'Свой первый бот', 'Подготовка к работе'] },
+  auto: { t: 'Ремонт авто своими руками', cr: 'alichon', g: 'g6', em: '🔧', cat: 'Авто', n: 16, h: 4, r: 'новый', rn: '0', p: [12, 29, 45, 89], tag: 'Новый', d: 'Как устроена машина, как понять, что сломалось, и что можно починить самому в гараже. С нуля, без сложных слов.',
+    learn: ['Понимать, как работает машина', 'Находить поломку по звуку и ошибкам', 'Менять масло, фильтры, свечи и колодки', 'Говорить с автосервисом на равных'],
+    about: 'Разбираем тему по шагам: что понадобится из инструментов, на что смотреть и какие ошибки чаще всего делают новички.',
+    files: [['book', 'Учебник «Устройство автомобиля»', 'PDF · 5.1 МБ'], ['file', 'Список инструментов для гаража', 'PDF · 0.4 МБ'], ['file', 'Чек-лист осмотра машины', 'PDF · 0.3 МБ']],
+    mods: [
+      { t: 'Модуль 1 · Знакомство с машиной', l: [['Как устроен автомобиль', '14:20', 0], ['Инструменты для гаража', '11:30', 0], ['Безопасность при ремонте', '09:45', 0], ['Осмотр машины за 10 минут', '12:10', 0]] },
+      { t: 'Модуль 2 · Обслуживание', l: [['Замена масла и фильтра', '18:40', 0], ['Воздушный и салонный фильтры', '10:15', 0], ['Свечи зажигания', '15:30', 0], ['Аккумулятор и зарядка', '13:05', 0]] },
+      { t: 'Модуль 3 · Тормоза и ходовая', l: [['Замена тормозных колодок', '21:00', 0], ['Тормозная жидкость', '12:50', 0], ['Амортизаторы и стуки', '16:35', 0], ['Колёса и давление в шинах', '09:20', 0]] },
+      { t: 'Модуль 4 · Диагностика', l: [['Ошибки и сканер OBD-II', '17:45', 0], ['Почему машина не заводится', '19:10', 0], ['Перегрев двигателя', '14:00', 0], ['Когда пора в сервис', '11:25', 0]] },
+    ] },
 };
 Object.keys(CO).forEach(k => CO[k].k = k);
-const CATS = ['Все', 'Трейдинг', 'Языки', 'Дизайн', 'Бизнес', 'Программирование', 'Фитнес'];
+const CATS = ['Все', 'Трейдинг', 'Языки', 'Дизайн', 'Бизнес', 'Программирование', 'Фитнес', 'Авто'];
 const MODULES = [
   { t: 'Модуль 1 · Основы', l: [['Что такое рынок', '12:40', 1], ['Как устроена биржа', '15:10', 1], ['Виды ордеров', '09:55', 1], ['Первый график', '18:05', 1]] },
   { t: 'Модуль 2 · Анализ', l: [['Свечные паттерны', '16:20', 1], ['Уровни поддержки и сопротивления', '16:30', 0], ['Тренды', '14:00', 0], ['Объёмы', '11:45', 0]] },
@@ -157,7 +169,7 @@ applyTheme();
 /* ================= HELPERS ================= */
 const app = document.getElementById('app');
 // Profile photos: free portraits from Unsplash (unsplash.com/license), see img/CREDITS.md
-const PH = { 'ДК': 'damir', 'MR': 'max', 'ТА': 'timur', 'ТБ': 'timurb', 'RK': 'rustam', 'ИП': 'igor', 'АЛ': 'anna', 'СВ': 'sveta', 'ЕК': 'lena', 'АМ': 'aliya', 'ОС': 'olga', 'MA': 'madina', 'SL': 'sara' };
+const PH = { 'ДК': 'damir', 'MR': 'max', 'ТА': 'timur', 'ТБ': 'timurb', 'RK': 'rustam', 'ИП': 'igor', 'АЛ': 'anna', 'СВ': 'sveta', 'ЕК': 'lena', 'АМ': 'aliya', 'ОС': 'olga', 'MA': 'madina', 'SL': 'sara', 'АЧ': 'alichon' };
 const face = ini => PH[ini] ? `<img src="img/people/${PH[ini]}.jpg" alt="">` : ini;
 const av = (c, s = 44, fs) => `<div class="av ${c.g}" style="width:${s}px;height:${s}px;font-size:${fs || Math.round(s / 3)}px">${face(c.ini)}</div>`;
 const money = n => '$' + n;
@@ -302,7 +314,7 @@ R.chats = () => ({
 });
 
 R.chat = id => {
-  const c = CHATS.find(x => x.id === id) || CHATS[0];
+  const c = CHATS.find(x => x.id === id) || (CR[id]?.fresh ? { id, who: id } : CHATS[0]);
   const who = c.group ? { name: c.title, g: c.g, ini: c.ini } : CR[c.who];
   return {
     hdr: `<div class="hdr line"><button class="hbtn" data-back>${I('back', 24, 2.4)}</button><div class="row f1" style="gap:10px" ${c.group ? '' : `data-go="creator/${c.who}"`}>${`<div class="av ${who.g}" style="width:38px;height:38px;font-size:${c.group ? 18 : 13}px">${face(who.ini)}</div>`}<div class="f1"><b class="ell" style="display:block">${who.name}</b><div class="xs" style="color:var(--mint);font-weight:600">${c.group ? '248 участников' : 'в сети'}</div></div></div><button class="hbtn" data-toast="Звонки — в следующей версии">${I('more')}</button></div>`,
@@ -438,18 +450,19 @@ R.creator = id => {
       <div class="sm">@${c.handle} · ${c.topic}</div>
       <div style="margin-top:10px;font-size:15px;line-height:1.45;color:var(--ink2)">${c.bio}</div>
       <div class="grid3" style="margin-top:14px">
-        <div class="stat" style="text-align:center"><b>${c.rating}★</b><span class="xs">рейтинг</span></div>
+        <div class="stat" style="text-align:center"><b>${c.fresh ? 'Новый' : c.rating + '★'}</b><span class="xs">рейтинг</span></div>
         <div class="stat" style="text-align:center"><b>${c.subs}</b><span class="xs">подписчиков</span></div>
         <div class="stat" style="text-align:center"><b>${c.reviews}</b><span class="xs">отзывов</span></div>
       </div>
       <div class="btn" style="margin-top:14px" data-go="checkout/cr-${id}">Подписка на создателя · ${money(c.price[0])}/мес</div>
-      <div class="row" style="gap:10px;margin-top:10px"><div class="btn ghost sm f1" data-go="chat/${CHATS.some(x => x.id === id) ? id : 'damir'}">${I('chat', 18)} Написать</div><div class="btn light sm f1" data-go="story/${Math.max(0, STORIES.findIndex(s => s.cr === id))}">${I('image', 18)} Истории</div></div>
+      <div class="row" style="gap:10px;margin-top:10px"><div class="btn ghost sm f1" data-go="chat/${c.fresh || CHATS.some(x => x.id === id) ? id : 'damir'}">${I('chat', 18)} Написать</div><div class="btn light sm f1" ${c.fresh ? 'data-toast="Историй пока нет"' : `data-go="story/${Math.max(0, STORIES.findIndex(s => s.cr === id))}"`}>${I('image', 18)} Истории</div></div>
       <div class="seg" style="margin-top:18px" data-act="crtab"><div class="${S.crTab === 'courses' ? 'on' : ''}" data-v="courses">Курсы</div><div class="${S.crTab === 'reviews' ? 'on' : ''}" data-v="reviews">Отзывы</div><div class="${S.crTab === 'lives' ? 'on' : ''}" data-v="lives">Эфиры</div></div>
       <div id="crbody" style="margin-top:8px">${crTabBody(id, cs)}</div>
     </div>`,
   };
 };
 function crTabBody(id, cs) {
+  if (CR[id]?.fresh && S.crTab !== 'courses') return `<div class="empty"><div class="big-emoji">${S.crTab === 'reviews' ? '💬' : '📡'}</div><b style="display:block;margin-top:10px;color:var(--ink)">${S.crTab === 'reviews' ? 'Отзывов пока нет' : 'Эфиров пока нет'}</b><div class="sm" style="margin-top:4px">${S.crTab === 'reviews' ? 'Пройди курс и оставь первый отзыв' : 'Здесь появятся эфиры создателя'}</div></div>`;
   if (S.crTab === 'reviews') return [['Тимур Б.', 'g7', 'ТБ', 'Эфиры — лучшее! Всё объясняет вживую, на реальных сделках.'], ['Ольга С.', 'g2', 'ОС', 'Наконец-то понятный курс. Домашки проверяют быстро.'], ['Rustam K.', 'g5', 'RK', 'За 2 месяца перестал терять депозит. Спасибо!']].map(([n, g, i, t]) => `<div class="card" style="margin-top:10px"><div class="row" style="gap:10px">${av({ g, ini: i }, 36, 12)}<div class="f1"><b>${n}</b><div class="stars">★★★★★</div></div><span class="xs">неделю назад</span></div><div style="margin-top:8px;font-size:14.5px;line-height:1.45">${t}</div></div>`).join('');
   if (S.crTab === 'lives') return `<div class="lrow" data-go="live"><div class="ico r">${I('live', 20)}</div><div class="f1"><b>Торгую вживую</b><div class="sm">Сегодня · 19:00</div></div><span class="pill r">LIVE скоро</span></div><div class="lrow" data-act="remind"><div class="ico">${I('calendar', 20)}</div><div class="f1"><b>Разбор недели</b><div class="sm">Воскресенье · 18:00</div></div><span class="pill g">Напомнить</span></div><div class="lrow" data-toast="Запись эфира (прототип)"><div class="ico g">${I('play', 16)}</div><div class="f1"><b>Запись: как я торгую новости</b><div class="sm">1 ч 12 мин · 3 дня назад</div></div></div>`;
   return cs.map(k => courseRow(k)).join('');
@@ -465,16 +478,16 @@ R.course = id => {
     <div style="padding:16px 16px 24px">
       <div class="row press" data-go="creator/${c.cr}">${av(cr, 44)}<div class="f1"><b>${cr.name}</b><div class="sm">${cr.topic}</div></div><span class="chev">${I('right', 18)}</span></div>
       <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><span class="pill o">★ ${c.r} · ${c.rn} отзывов</span><span class="pill g">${I('play', 12)} ${c.n} уроков</span><span class="pill g">${I('clock', 13)} ${c.h} ч</span><span class="pill g">🇷🇺 RU</span>${c.live ? '<span class="pill r">● Эфиры</span>' : ''}</div>
-      ${owned ? '' : `<div class="btn ghost sm" style="margin-top:14px" data-go="lesson/0">${I('play', 15)} Смотреть бесплатный урок</div>`}
+      ${owned ? '' : `<div class="btn ghost sm" style="margin-top:14px" data-go="lesson/${c.mods ? id + '-' : ''}0">${I('play', 15)} Смотреть бесплатный урок</div>`}
       <div style="margin-top:14px;font-size:15.5px;line-height:1.5;color:var(--ink2)">${c.d}</div>
       <div class="sect"><h3>Чему ты научишься</h3></div>
       ${c.learn.map(l => `<div class="row" style="padding:6px 0;align-items:flex-start"><div style="width:24px;height:24px;border-radius:50%;background:var(--mintl);color:var(--mint);display:flex;align-items:center;justify-content:center;flex:none">${I('check', 14, 3)}</div><span style="font-size:15px">${l}</span></div>`).join('')}
       <div class="sect"><h3>Что внутри</h3></div>
       <div class="grid2">${[['play', 'Видеоуроки', `${c.n} уроков`], ['file', 'Домашки', 'с проверкой'], ['chat', 'Чат с учителем', 'личный и общий'], ['award', 'Сертификат', 'после курса']].map(([i, t, s]) => `<div class="card" style="padding:12px"><div class="ico" style="width:34px;height:34px;border-radius:10px">${I(i, 17)}</div><b style="display:block;margin-top:8px;font-size:14.5px">${t}</b><span class="xs">${s}</span></div>`).join('')}</div>
       <div class="sect"><h3>Программа</h3><span class="sm">${c.n} уроков</span></div>
-      ${MODULES.slice(0, 3).map((m, mi) => `<div class="card w" style="margin-bottom:10px;padding:6px 14px"><div style="font-weight:800;padding:8px 0 4px">${m.t}</div>${m.l.map(([t, d], li) => `<div class="lrow" ${owned || (mi === 0 && li === 0) ? `data-go="lesson/${mi * 4 + li}"` : 'data-act="locked"'}><div class="ico ${mi === 0 && li === 0 ? 'm' : 'g'}" style="width:30px;height:30px;border-radius:9px">${I(owned || (mi === 0 && li === 0) ? 'play' : 'lock', 13)}</div><span class="f1" style="font-size:14.5px">${t}</span><span class="xs">${mi === 0 && li === 0 && !owned ? 'Бесплатно' : d}</span></div>`).join('')}</div>`).join('')}
-      <div class="sect"><h3>Отзывы</h3><a data-act="crtabgo" data-id="${c.cr}">Все</a></div>
-      <div class="card"><div class="row" style="gap:10px">${av({ g: 'g7', ini: 'ТБ' }, 36, 12)}<div class="f1"><b>Тимур Б.</b><div class="stars">★★★★★</div></div></div><div style="margin-top:8px;font-size:14.5px">Лучший курс, что я проходил. Домашки и эфиры — огонь 🔥</div></div>
+      ${(c.mods || MODULES.slice(0, 3)).map((m, mi) => `<div class="card w" style="margin-bottom:10px;padding:6px 14px"><div style="font-weight:800;padding:8px 0 4px">${m.t}</div>${m.l.map(([t, d], li) => `<div class="lrow" ${owned || (mi === 0 && li === 0) ? `data-go="lesson/${c.mods ? id + '-' : ''}${mi * 4 + li}"` : 'data-act="locked"'}><div class="ico ${mi === 0 && li === 0 ? 'm' : 'g'}" style="width:30px;height:30px;border-radius:9px">${I(owned || (mi === 0 && li === 0) ? 'play' : 'lock', 13)}</div><span class="f1" style="font-size:14.5px">${t}</span><span class="xs">${mi === 0 && li === 0 && !owned ? 'Бесплатно' : d}</span></div>`).join('')}</div>`).join('')}
+      ${cr.fresh ? `<div class="sect"><h3>Отзывы</h3></div><div class="card sm">Отзывов пока нет. Курс только появился.</div>` : `<div class="sect"><h3>Отзывы</h3><a data-act="crtabgo" data-id="${c.cr}">Все</a></div>
+      <div class="card"><div class="row" style="gap:10px">${av({ g: 'g7', ini: 'ТБ' }, 36, 12)}<div class="f1"><b>Тимур Б.</b><div class="stars">★★★★★</div></div></div><div style="margin-top:8px;font-size:14.5px">Лучший курс, что я проходил. Домашки и эфиры — огонь 🔥</div></div>`}
       <div style="height:80px"></div>
     </div>`,
     footer: `<div class="foot" style="display:flex;gap:12px;align-items:center">${owned ? `<div class="btn mint" data-go="mycourse/${id}">${I('play', 18)} Продолжить обучение</div>` : `<div><div class="xs">от</div><div style="font-size:21px;font-weight:800">${money(c.p[0])}<span class="sm">/мес</span></div></div><div class="btn f1" data-go="checkout/${id}">Выбрать доступ</div>`}</div>`,
@@ -528,29 +541,30 @@ R.mycourse = id => {
   return {
     hdr: hdrBack(c.t),
     body: `<div class="card ${c.g}" style="color:#fff;padding:16px">
-      <div class="row"><div class="f1"><div style="font-size:12px;opacity:.8;font-weight:700">ПРОГРЕСС КУРСА</div><div style="font-size:26px;font-weight:800">${id === 'eng' ? 68 : id === 'figma' ? 12 : 42}%</div></div><div style="font-size:44px">${c.em}</div></div>
-      <div class="prog" style="background:rgba(255,255,255,.25);margin-top:6px"><i style="width:${id === 'eng' ? 68 : id === 'figma' ? 12 : 42}%;background:#3EE0B8"></i></div>
-      <div class="row" style="gap:16px;margin-top:10px;font-size:13px;opacity:.9"><span>${I('play', 12)} 5 из ${c.n}</span><span>${I('clock', 13)} 6 ч учёбы</span></div>
+      <div class="row"><div class="f1"><div style="font-size:12px;opacity:.8;font-weight:700">ПРОГРЕСС КУРСА</div><div style="font-size:26px;font-weight:800">${id === 'eng' ? 68 : id === 'figma' ? 12 : c.mods ? 0 : 42}%</div></div><div style="font-size:44px">${c.em}</div></div>
+      <div class="prog" style="background:rgba(255,255,255,.25);margin-top:6px"><i style="width:${id === 'eng' ? 68 : id === 'figma' ? 12 : c.mods ? 0 : 42}%;background:#3EE0B8"></i></div>
+      <div class="row" style="gap:16px;margin-top:10px;font-size:13px;opacity:.9"><span>${I('play', 12)} ${c.mods ? 0 : 5} из ${c.n}</span><span>${I('clock', 13)} ${c.mods ? c.h + ' ч видео' : '6 ч учёбы'}</span></div>
     </div>
     <div class="grid3" style="margin-top:12px">
-      <div class="card press" data-go="hw/h1" style="text-align:center;padding:12px 6px"><div style="font-size:24px">📝</div><div class="xs" style="color:var(--ink);font-weight:600;margin-top:4px">Домашки</div></div>
-      <div class="card press" data-go="chat/grp" style="text-align:center;padding:12px 6px"><div style="font-size:24px">💬</div><div class="xs" style="color:var(--ink);font-weight:600;margin-top:4px">Чат курса</div></div>
-      <div class="card press" data-go="live" style="text-align:center;padding:12px 6px"><div style="font-size:24px">🔴</div><div class="xs" style="color:var(--ink);font-weight:600;margin-top:4px">Эфир 19:00</div></div>
+      <div class="card press" ${c.mods ? 'data-toast="Домашки откроются после первого урока"' : 'data-go="hw/h1"'} style="text-align:center;padding:12px 6px"><div style="font-size:24px">📝</div><div class="xs" style="color:var(--ink);font-weight:600;margin-top:4px">Домашки</div></div>
+      <div class="card press" data-go="chat/${c.mods ? c.cr : 'grp'}" style="text-align:center;padding:12px 6px"><div style="font-size:24px">💬</div><div class="xs" style="color:var(--ink);font-weight:600;margin-top:4px">${c.mods ? 'Чат с учителем' : 'Чат курса'}</div></div>
+      <div class="card press" ${c.mods ? 'data-toast="Эфиров пока нет"' : 'data-go="live"'} style="text-align:center;padding:12px 6px"><div style="font-size:24px">🔴</div><div class="xs" style="color:var(--ink);font-weight:600;margin-top:4px">${c.mods ? 'Эфиры' : 'Эфир 19:00'}</div></div>
     </div>
     <div class="sect"><h3>Уроки</h3></div>
-    ${MODULES.map(m => `<div class="card w" style="margin-bottom:10px;padding:6px 14px"><div style="font-weight:800;padding:8px 0 4px">${m.t}</div>${m.l.map(([t, d, done]) => { const k = n++; const next = k === 5; return `<div class="lrow" data-go="lesson/${k}" style="${next ? 'background:var(--pl);margin:0 -14px;padding:12px 14px;border-radius:0' : ''}"><div style="width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;${done ? 'background:var(--mint);color:#fff' : next ? 'background:var(--p);color:#fff' : 'background:var(--bg);color:var(--mute)'}">${done ? I('check', 15, 3) : I('play', 12)}</div><div class="f1"><div style="font-size:14.5px;font-weight:${next ? 700 : 500}">${t}</div>${next ? '<div class="xs" style="color:var(--p);font-weight:600">Следующий урок</div>' : ''}</div><span class="xs">${d}</span></div>`; }).join('')}</div>`).join('')}
+    ${(c.mods || MODULES).map(m => `<div class="card w" style="margin-bottom:10px;padding:6px 14px"><div style="font-weight:800;padding:8px 0 4px">${m.t}</div>${m.l.map(([t, d, done]) => { const k = n++; const next = k === (c.mods ? 0 : 5); return `<div class="lrow" data-go="lesson/${c.mods ? id + '-' : ''}${k}" style="${next ? 'background:var(--pl);margin:0 -14px;padding:12px 14px;border-radius:0' : ''}"><div style="width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;${done ? 'background:var(--mint);color:#fff' : next ? 'background:var(--p);color:#fff' : 'background:var(--bg);color:var(--mute)'}">${done ? I('check', 15, 3) : I('play', 12)}</div><div class="f1"><div style="font-size:14.5px;font-weight:${next ? 700 : 500}">${t}</div>${next ? '<div class="xs" style="color:var(--p);font-weight:600">Следующий урок</div>' : ''}</div><span class="xs">${d}</span></div>`; }).join('')}</div>`).join('')}
     <div class="sect"><h3>Материалы</h3></div>
-    <div class="card w" style="padding:4px 14px">${[['book', 'Учебник «Основы трейдинга»', 'PDF · 4.2 МБ'], ['file', 'Шпаргалка по паттернам', 'PDF · 1.1 МБ'], ['file', 'Чек-лист сделки', 'PDF · 0.3 МБ']].map(([i, t, s]) => `<div class="lrow" data-toast="Открываем «${t}» (прототип)"><div class="ico">${I(i, 19)}</div><div class="f1"><b style="font-size:14.5px">${t}</b><div class="xs">${s}</div></div><span class="chev">${I('right', 18)}</span></div>`).join('')}</div>`,
+    <div class="card w" style="padding:4px 14px">${(c.files || [['book', 'Учебник «Основы трейдинга»', 'PDF · 4.2 МБ'], ['file', 'Шпаргалка по паттернам', 'PDF · 1.1 МБ'], ['file', 'Чек-лист сделки', 'PDF · 0.3 МБ']]).map(([i, t, s]) => `<div class="lrow" data-toast="Открываем «${t}» (прототип)"><div class="ico">${I(i, 19)}</div><div class="f1"><b style="font-size:14.5px">${t}</b><div class="xs">${s}</div></div><span class="chev">${I('right', 18)}</span></div>`).join('')}</div>`,
   };
 };
 
 R.lesson = k => {
-  k = +k || 0; const all = MODULES.flatMap((m, mi) => m.l.map(l => [mi, ...l])); const L = all[k] || all[0];
+  const own = CO[String(k).split('-')[0]]?.mods ? CO[String(k).split('-')[0]] : null, pre = own ? own.k + '-' : '', lc = own || CO.trade, lcr = CR[lc.cr];
+  k = +String(k).split('-').pop() || 0; const all = (own ? own.mods : MODULES).flatMap((m, mi) => m.l.map(l => [mi, ...l])); const L = all[k] || all[0];
   S.playing = false;
   return {
     pad: false,
     hdr: hdrBack(`Урок ${k + 1}`, `<button class="hbtn" data-toast="Урок сохранён офлайн">${I('upload', 20)}</button>`),
-    body: `<div class="g6 ph vid ph-trade" style="aspect-ratio:16/9;position:relative;display:flex;align-items:center;justify-content:center" data-act="play">
+    body: `<div class="g6 ph vid ph-${lc.k}" style="aspect-ratio:16/9;position:relative;display:flex;align-items:center;justify-content:center" data-act="play">
       
       <div class="spd" data-act="speed">${['1x', '1.25x', '1.5x', '2x'][S.speed]}</div>
       <div id="pbtn" style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center">${I('play', 28)}</div>
@@ -559,17 +573,17 @@ R.lesson = k => {
     <div style="padding:16px">
       <div class="sm">Модуль ${L[0] + 1} · Урок ${k + 1}</div>
       <div style="font-size:22px;font-weight:800;margin-top:2px;letter-spacing:-.3px">${L[1]}</div>
-      <div class="row press" data-go="creator/damir" style="margin-top:12px">${av(CR.damir, 36, 12)}<div class="f1"><b style="font-size:14.5px">Дамир Каримов</b><div class="xs">Трейдинг с нуля до профи</div></div></div>
-      <div class="row" style="gap:8px;margin-top:14px"><div class="btn ghost sm f1" data-go="chat/damir">${I('chat', 17)} Вопрос учителю</div><div class="btn light sm f1" data-act="markdone">${I('check', 17, 2.6)} Пройдено</div></div>
+      <div class="row press" data-go="creator/${lc.cr}" style="margin-top:12px">${av(lcr, 36, 12)}<div class="f1"><b style="font-size:14.5px">${lcr.name}</b><div class="xs">${lc.t}</div></div></div>
+      <div class="row" style="gap:8px;margin-top:14px"><div class="btn ghost sm f1" data-go="chat/${lc.cr}">${I('chat', 17)} Вопрос учителю</div><div class="btn light sm f1" data-act="markdone">${I('check', 17, 2.6)} Пройдено</div></div>
       <div class="sect"><h3>О чём урок</h3></div>
-      <div style="font-size:15px;line-height:1.5;color:var(--ink2)">Разбираем, как находить сильные уровни на графике, почему цена от них отскакивает и как отличить настоящий пробой от ложного.</div>
+      <div style="font-size:15px;line-height:1.5;color:var(--ink2)">${lc.about || 'Разбираем, как находить сильные уровни на графике, почему цена от них отскакивает и как отличить настоящий пробой от ложного.'}</div>
       <div class="sect"><h3>Материалы</h3></div>
       <div class="card w" style="padding:4px 14px">
         <div class="lrow" data-toast="Открываем конспект (прототип)"><div class="ico">${I('file', 19)}</div><span class="f1">Конспект урока.pdf</span><span class="chev">${I('right', 18)}</span></div>
         <div class="lrow" data-toast="Открываем учебник (прототип)"><div class="ico">${I('book', 19)}</div><span class="f1">Учебник, глава 3</span><span class="chev">${I('right', 18)}</span></div>
-        <div class="lrow" data-go="hw/h1"><div class="ico o">${I('clock', 19)}</div><span class="f1">Домашнее задание · до пятницы</span><span class="chev">${I('right', 18)}</span></div>
+        <div class="lrow" ${own ? 'data-toast="Домашки откроются после первого урока"' : 'data-go="hw/h1"'}><div class="ico o">${I('clock', 19)}</div><span class="f1">Домашнее задание${own ? '' : ' · до пятницы'}</span><span class="chev">${I('right', 18)}</span></div>
       </div>
-      <div class="row" style="gap:10px;margin-top:20px">${k > 0 ? `<div class="btn light f1" data-go="lesson/${k - 1}" data-replace>${I('back', 18)} Назад</div>` : ''}<div class="btn f1" data-go="lesson/${Math.min(k + 1, all.length - 1)}" data-replace>Следующий ${I('right', 18)}</div></div>
+      <div class="row" style="gap:10px;margin-top:20px">${k > 0 ? `<div class="btn light f1" data-go="lesson/${pre}${k - 1}" data-replace>${I('back', 18)} Назад</div>` : ''}<div class="btn f1" data-go="lesson/${pre}${Math.min(k + 1, all.length - 1)}" data-replace>Следующий ${I('right', 18)}</div></div>
     </div>`,
   };
 };
@@ -807,7 +821,7 @@ const act = {
     sheet(`<div style="text-align:center"><div class="row" style="justify-content:center;gap:8px">${logo(28)}<b style="font-size:20px">Оплата</b></div><div class="sm" style="margin-top:4px">Course Marketplace · тестовый режим</div><div style="font-size:34px;font-weight:800;margin:14px 0 4px">$${price}</div><div class="card" style="text-align:left;display:flex;gap:12px;align-items:center;margin:14px 0"><div class="ico">${I('card', 20)}</div><div class="f1"><b>Visa •••• 4242</b><div class="xs">Тестовая карта</div></div></div><div class="btn dark" id="payok">Подтвердить оплату</div><div class="proto-note">Прототип: деньги не списываются</div></div>`);
     document.getElementById('payok').onclick = () => { const b = document.getElementById('payok'); b.innerHTML = 'Обработка…'; setTimeout(() => { closeSheet(); S.owned.add(el.dataset.c); go('success/' + el.dataset.c, true); }, 900); };
   },
-  send() { const i = document.getElementById('msg'); const v = i.value.trim(); if (!v) return; const m = document.getElementById('msgs'); m.insertAdjacentHTML('beforeend', `<div class="bubble out fade">${esc(v)}<span class="tm">сейчас</span></div>`); i.value = ''; scrollEnd(); later(() => { m.insertAdjacentHTML('beforeend', `<div class="bubble in fade">Спасибо за вопрос! Отвечу подробнее на эфире сегодня 🙌<span class="tm">сейчас</span></div>`); scrollEnd(); }, 1400); },
+  send() { const i = document.getElementById('msg'); const v = i.value.trim(); if (!v) return; const m = document.getElementById('msgs'); m.insertAdjacentHTML('beforeend', `<div class="bubble out fade">${esc(v)}<span class="tm">сейчас</span></div>`); i.value = ''; scrollEnd(); later(() => { m.insertAdjacentHTML('beforeend', `<div class="bubble in fade">Спасибо за вопрос! ${CR[parse().arg]?.fresh ? 'Скоро отвечу подробнее 🙌' : 'Отвечу подробнее на эфире сегодня 🙌'}<span class="tm">сейчас</span></div>`); scrollEnd(); }, 1400); },
   lsend() { const i = document.getElementById('lmsg'); const v = i.value.trim(); if (!v) return; live._add('aliya_m (вы)', '#3FE0B8', esc(v)); i.value = ''; },
   heart(auto) { const h = document.getElementById('hearts'); if (!h) return; const d = document.createElement('div'); d.textContent = ['❤️', '🔥', '👏', '💜'][Math.floor(Math.random() * 4)]; d.style.cssText = `position:absolute;bottom:0;left:${Math.random() * 20}px;font-size:${auto === true ? 20 : 28}px;transition:transform 2.2s ease-out,opacity 2.2s;`; h.append(d); requestAnimationFrame(() => { d.style.transform = `translate(${(Math.random() - .5) * 40}px,-280px)`; d.style.opacity = 0; }); setTimeout(() => d.remove(), 2300); },
   play() { S.playing = !S.playing; document.getElementById('pbtn').innerHTML = I(S.playing ? 'pause' : 'play', 28); clearTimers(); if (S.playing) { let w = 38, s = 372; every(() => { w = Math.min(100, w + .6); s++; const b = document.getElementById('vbar'); if (!b) return; b.style.width = w + '%'; document.getElementById('vtime').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500); } },

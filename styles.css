@@ -259,3 +259,4 @@ b, strong { font-weight: 700; }
 .ph-eng, .ph-eng0 { --ph: url(img/courses/eng.jpg); } .ph-ielts { --ph: url(img/courses/ielts.jpg); }
 .ph-figma, .ph-ux { --ph: url(img/courses/figma.jpg); } .ph-fit { --ph: url(img/courses/fit.jpg); }
 .ph-biz { --ph: url(img/courses/biz.jpg); } .ph-py { --ph: url(img/courses/py.jpg); }
+.ph-auto { --ph: url(img/courses/auto.jpg); }
